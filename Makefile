@@ -23,6 +23,9 @@ morphologicalengine-ui-run:
 fontawesome-app-run:
 	$(SBT) fontawesome-app-run
 
+keyboard-app-run:
+	$(SBT) keyboard-app-run
+
 examples-generator-app-run:
 	$(SBT) examples-generator-app-run
 

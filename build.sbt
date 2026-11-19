@@ -419,6 +419,10 @@ addCommandAlias(
   "fx-support / Test / runMain com.alphasystem.fx.ui.FontAwesomeApp"
 )
 addCommandAlias(
+  "keyboard-app-run",
+  "fx-support / Test / runMain com.alphasystem.arabic.morphologicalanalysis.ui.RootLettersKeyBoardApp"
+)
+addCommandAlias(
   "examples-generator-app-run",
   "examples-generator-ui / runMain com.alphasystem.arabic.examples_generator.ui.ExamplesGeneratorApp"
 )
