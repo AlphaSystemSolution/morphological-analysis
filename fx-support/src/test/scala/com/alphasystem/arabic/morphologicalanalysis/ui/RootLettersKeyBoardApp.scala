@@ -4,13 +4,14 @@ package morphologicalanalysis
 package ui
 
 import arabic.fx.ui.util.UIUserPreferences
+import com.alphasystem.arabic.morphologicalanalysis.ui.control.keyboard.ArabicKeyBoardView
 import morphologicalengine.conjugation.model.RootLetters
 import scalafx.Includes.*
 import scalafx.application.JFXApp3
-import scalafx.geometry.{Insets, NodeOrientation}
+import scalafx.geometry.{ Insets, NodeOrientation }
 import scalafx.scene.control.TextArea
-import scalafx.scene.layout.{Priority, VBox}
-import scalafx.scene.{Node, Scene}
+import scalafx.scene.layout.{ Priority, VBox }
+import scalafx.scene.{ Node, Scene }
 import scalafx.stage.Screen
 
 object RootLettersKeyBoardApp extends JFXApp3 {
@@ -22,17 +23,24 @@ object RootLettersKeyBoardApp extends JFXApp3 {
   private given UIUserPreferences = new TestPreferences()
 
   override def start(): Unit = {
-    val keyBoardView = RootLettersKeyBoardView()
+    val keyBoardView = ArabicKeyBoardView()
 
     val textArea = new TextArea() {
       editable = false
       prefRowCount = 4
       font = fonts()
-      text = toText(keyBoardView.rootLetters)
+      // text = toText(keyBoardView.rootLetters)
       nodeOrientation = NodeOrientation.RightToLeft
     }
 
-    keyBoardView.rootLettersProperty.onChange((_, _, nv) => textArea.text = toText(nv))
+    keyBoardView
+      .selectedLabelProperty
+      .onChange((_, _, nv) =>
+        nv.foreach { v =>
+          textArea.text = textArea.text.value + v.unicode
+        }
+      )
+    // keyBoardView.rootLettersProperty.onChange((_, _, nv) => textArea.text = toText(nv))
 
     stage = new JFXApp3.PrimaryStage {
       title = "Root Letters Keyboard"

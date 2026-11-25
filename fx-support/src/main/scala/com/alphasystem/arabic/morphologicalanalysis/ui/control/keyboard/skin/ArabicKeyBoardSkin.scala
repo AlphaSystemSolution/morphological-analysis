@@ -80,9 +80,6 @@ private class ArabicKeyBoardSkin(control: ArabicKeyBoardView)(using preferences:
     vbox.paddingProperty().bind(control.paddingProperty())
     vbox.spacingProperty().bind(control.spacingProperty)
 
-    // initialize label group
-    initializeLabelGroup()
-
     val thirdRow = {
       val pane = createRow(row3)
       pane.children.addOne(createClearButton())
@@ -93,16 +90,6 @@ private class ArabicKeyBoardSkin(control: ArabicKeyBoardView)(using preferences:
     new BorderPane() {
       center = vbox
     }
-  }
-
-  private def initializeLabelGroup(): Unit = {
-    group.multipleSelect = false
-    group.width = control.selectedLabelWidth
-    group.height = control.selectedLabelHeight
-    group.font = control.font
-    group.widthProperty.bind(control.selectedLabelWidthProperty)
-    group.heightProperty.bind(control.selectedLabelHeightProperty)
-    group.fontProperty.bind(control.fontProperty)
   }
 
   private def createRow(values: Seq[ArabicLetterType]) = {
@@ -147,9 +134,8 @@ private class ArabicKeyBoardSkin(control: ArabicKeyBoardView)(using preferences:
   }
 
   private def clickKeyboardButtonAction(letter: ArabicLetterType): Unit = {
-    val selectedLabel: ArabicLabelView = group.selectedLabel
-    selectedLabel.label = letter
-    selectedLabel.select = false
+    control.selectedLabel = Some(letter)
+    control.selectedLabel = None
   }
 
   private def createClearButton() = {
