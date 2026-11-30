@@ -7,37 +7,20 @@ package column
 package skin
 
 import control.verse_selector.VerseSelectionDialog
-import examples_generator.model.{
-  Color,
-  ColumnType,
-  HighlightRange,
-  HorizontalAlignment,
-  TokenHighLight,
-  VerseSearchResult,
-  VerticalAlignment
-}
+import examples_generator.model.{Color, ColumnType, HighlightRange, HorizontalAlignment, TokenHighLight, VerseSearchResult, VerticalAlignment}
 import arabic.fx.ui.util.*
 import javafx.scene.control.SkinBase
+import org.controlsfx.control.ToggleSwitch
 import scalafx.collections.ObservableBuffer
 import scalafx.Includes.*
-import scalafx.application.{ JFXApp3, Platform }
-import scalafx.beans.binding.{ Bindings, BooleanBinding }
-import scalafx.geometry.NodeOrientation.{ LeftToRight, RightToLeft }
-import scalafx.geometry.{ Orientation, Pos }
+import scalafx.application.{JFXApp3, Platform}
+import scalafx.beans.binding.{Bindings, BooleanBinding}
+import scalafx.geometry.NodeOrientation.{LeftToRight, RightToLeft}
+import scalafx.geometry.{Orientation, Pos}
 import scalafx.scene.control.Alert.AlertType.Warning
 import scalafx.scene.control.SelectionMode.Single
-import scalafx.scene.control.{
-  Alert,
-  Button,
-  ComboBox,
-  ListView,
-  RadioButton,
-  Separator,
-  TextArea,
-  TextField,
-  ToggleGroup
-}
-import scalafx.scene.layout.{ BorderPane, GridPane }
+import scalafx.scene.control.{Alert, Button, ComboBox, ListView, RadioButton, Separator, TextArea, TextField, ToggleGroup}
+import scalafx.scene.layout.{BorderPane, GridPane}
 
 import java.util.UUID
 import scala.util.Try
@@ -121,6 +104,9 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
 
   private val verticalAlignmentComboBox = new ComboBox[VerticalAlignment](VerticalAlignment.values.toSeq)
   control.verticalAlignmentProperty.bindBidirectional(verticalAlignmentComboBox.valueProperty())
+
+  private val useParagraphStyleToggleSwitch = new ToggleSwitch()
+  control.useParagraphStyleProperty.bindBidirectional(useParagraphStyleToggleSwitch.selectedProperty())
 
   private val tokenStartTextField = createPositiveIntegerTextField
   private val locationStartTextField = createPositiveIntegerTextField
@@ -210,6 +196,10 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
     gridPane.add(horizontalAlignmentComboBox, 1, row)
     gridPane.add(createLabel("Vertical Alignment:"), 2, row)
     gridPane.add(verticalAlignmentComboBox, 3, row)
+
+    row += 1
+    gridPane.add(createLabel("Use Paragraph Style:"), 0, row)
+    gridPane.add(useParagraphStyleToggleSwitch, 1, row)
 
     row += 1
     gridPane.add(Separator(Orientation.Horizontal), 0, row, 4, 1)

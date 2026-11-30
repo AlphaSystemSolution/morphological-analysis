@@ -5,17 +5,9 @@ package ui
 package control
 package column
 
-import examples_generator.model.{
-  ColumnData,
-  ColumnSettings,
-  ColumnType,
-  HighlightRange,
-  HorizontalAlignment,
-  VerseSearchResult,
-  VerticalAlignment
-}
-import javafx.scene.control.{ Control, Skin }
-import scalafx.beans.property.{ ObjectProperty, StringProperty }
+import examples_generator.model.{ColumnData, ColumnSettings, ColumnType, HighlightRange, HorizontalAlignment, VerseSearchResult, VerticalAlignment}
+import javafx.scene.control.{Control, Skin}
+import scalafx.beans.property.{BooleanProperty, ObjectProperty, StringProperty}
 import scalafx.collections.ObservableBuffer
 
 import java.util.UUID
@@ -31,6 +23,7 @@ class ColumnEditorView extends Control {
   private[column] val rowSpanProperty = StringProperty("1")
   private[column] val horizontalAlignmentProperty = ObjectProperty[HorizontalAlignment](this, "horizontalAlignment")
   private[column] val verticalAlignmentProperty = ObjectProperty[VerticalAlignment](this, "verticalAlignment")
+  private[column] val useParagraphStyleProperty = new BooleanProperty(this, "useParagraphStyle", false)
   private[column] val highlightsProperty = ObservableBuffer[HighlightRange]()
   private var originalColumnId: Option[UUID] = None
 
@@ -66,6 +59,9 @@ class ColumnEditorView extends Control {
   def verticalAlignment: VerticalAlignment = verticalAlignmentProperty.value
   private[column] def verticalAlignment_=(value: VerticalAlignment): Unit = verticalAlignmentProperty.value = value
 
+  def useParagraphStyle: Boolean = useParagraphStyleProperty.value
+  private[column] def useParagraphStyle_=(value: Boolean): Unit = useParagraphStyleProperty.value = value
+
   private def highlights: Seq[HighlightRange] = highlightsProperty.toSeq
 
   def columnData: ColumnData =
@@ -78,7 +74,8 @@ class ColumnEditorView extends Control {
           colSpan = Try(colSpan.toInt).getOrElse(1),
           rowSpan = Try(rowSpan.toInt).getOrElse(1),
           horizontalAlignment = horizontalAlignment,
-          verticalAlignment = verticalAlignment
+          verticalAlignment = verticalAlignment,
+          useParagraphStyle = if useParagraphStyle then Some(true) else None
         )
       ),
       verseSearchResult = verseSearchResult,
@@ -94,6 +91,7 @@ class ColumnEditorView extends Control {
     rowSpan = value.settings.map(_.rowSpan).getOrElse(1).toString
     horizontalAlignment = value.settings.map(_.horizontalAlignment).getOrElse(HorizontalAlignment.Default)
     verticalAlignment = value.settings.map(_.verticalAlignment).getOrElse(VerticalAlignment.Default)
+    useParagraphStyle = value.settings.flatMap(_.useParagraphStyle).getOrElse(false)
     verseSearchResult = value.verseSearchResult
     highlightsProperty.addAll(value.highlights)
   }
@@ -106,6 +104,7 @@ class ColumnEditorView extends Control {
     rowSpan = "1"
     horizontalAlignment = HorizontalAlignment.Default
     verticalAlignment = VerticalAlignment.Default
+    useParagraphStyle = false
     highlightsProperty.clear()
     verseSearchResult = None
     getSkin.asInstanceOf[skin.ColumnEditorSkin].reset()
