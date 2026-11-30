@@ -29,6 +29,7 @@ enum HorizontalAlignment(val value: String) extends Enum[HorizontalAlignment] {
   case Left extends HorizontalAlignment("<")
   case Right extends HorizontalAlignment(">")
   case Center extends HorizontalAlignment("^")
+  case Justify extends HorizontalAlignment("")
 }
 
 enum VerticalAlignment(val value: String) extends Enum[VerticalAlignment] {
@@ -42,7 +43,8 @@ case class ColumnSettings(
   colSpan: Int = 1,
   rowSpan: Int = 1,
   horizontalAlignment: HorizontalAlignment = HorizontalAlignment.Default,
-  verticalAlignment: VerticalAlignment = VerticalAlignment.Default) {
+  verticalAlignment: VerticalAlignment = VerticalAlignment.Default,
+  useParagraphStyle: Option[Boolean] = None) {
 
   lazy val columnPrefix: String = {
     val cSpan = if colSpan == 1 then "" else s"$colSpan"
@@ -53,9 +55,12 @@ case class ColumnSettings(
     val hAlign = horizontalAlignment.value
     val vAlign = verticalAlignment.value
     val alignment = hAlign + vAlign
+    val asciidocFormatting = if useParagraphStyle.getOrElse(false) then "a" else ""
 
-    span + alignment
+    span + alignment + asciidocFormatting
   }
+
+  lazy val justifyAlign: Boolean = HorizontalAlignment.Justify == horizontalAlignment
 }
 
 case class TokenHighLight(index: Int, locationIndex: Option[Int] = None)

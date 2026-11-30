@@ -12,6 +12,7 @@ import java.util.UUID
 class ColumnGeneratorSpec extends FunSuite {
 
   private val defaultText = "The quick brown fox jumps over the lazy dog."
+  private val newLine = System.lineSeparator()
   private val id = UUID.randomUUID()
 
   private val columnData = Seq(
@@ -67,6 +68,41 @@ class ColumnGeneratorSpec extends FunSuite {
       ),
       "|",
       s"2.2+|[arabicNormal]#$defaultText#"
+    ),
+    (
+      "ColumnGenerator: should build Arabic column with paragraph style",
+      ColumnData(
+        id = id,
+        `type` = ColumnType.Arabic,
+        text = defaultText,
+        settings = Some(ColumnSettings(useParagraphStyle = Some(true)))
+      ),
+      "|",
+      s"a|[.ArabicParagraph]$newLine$defaultText"
+    ),
+    (
+      "ColumnGenerator: should build Arabic column with paragraph style and justify align",
+      ColumnData(
+        id = id,
+        `type` = ColumnType.Arabic,
+        text = defaultText,
+        settings = Some(
+          ColumnSettings(horizontalAlignment = HorizontalAlignment.Justify, useParagraphStyle = Some(true))
+        )
+      ),
+      "|",
+      s"a|[.ArabicParagraph.text-justify]$newLine$defaultText"
+    ),
+    (
+      "ColumnGenerator: should ignore justify align when paragraph style is disabled",
+      ColumnData(
+        id = id,
+        `type` = ColumnType.Arabic,
+        text = defaultText,
+        settings = Some(ColumnSettings(horizontalAlignment = HorizontalAlignment.Justify))
+      ),
+      "|",
+      s"|[arabicNormal]#$defaultText#"
     )
   )
 

@@ -18,6 +18,8 @@ object ColumnGenerator {
   private val ArabicSmallMarkupStart = "[arabicSmall]#"
   private val ArabicTableCaptionMarkupStart = "[arabicTableCaption]#"
   private val ArabicNormalMarkupStart = "[arabicNormal]#"
+  private val ArabicParagraphStyleName = ".ArabicParagraph"
+  private val JustifyAlignStyleName = ".text-justify"
   private val MarkupEnd = "#"
 
   def buildColumn(separator: String)(columnData: ColumnData): String = {
@@ -25,15 +27,53 @@ object ColumnGenerator {
     val columnPrefix = columnData.columnPrefix
     val highlights = columnData.highlights.toList
     val verseSearchResult = columnData.verseSearchResult
+    val useParagraphStyle = columnData.settings.flatMap(_.useParagraphStyle).getOrElse(false)
+    val justifyAlign = columnData.settings.exists(_.justifyAlign)
     columnData.`type` match {
       case ColumnType.Arabic =>
-        buildArabicColumn(text, ArabicNormalMarkupStart, columnPrefix, separator, verseSearchResult, highlights)
+        val styleName = if useParagraphStyle then {
+          val finalStyle = if justifyAlign then ArabicParagraphStyleName  + JustifyAlignStyleName else ArabicParagraphStyleName
+          s"[$finalStyle]$NewLine"
+        } else ArabicNormalMarkupStart
+        buildArabicColumn(
+          text,
+          styleName,
+          columnPrefix,
+          separator,
+          useParagraphStyle,
+          verseSearchResult,
+          highlights
+        )
       case ColumnType.ArabicBold =>
-        buildArabicColumn(text, ArabicBoldMarkupStart, columnPrefix, separator, verseSearchResult, highlights)
+        buildArabicColumn(
+          text,
+          ArabicBoldMarkupStart,
+          columnPrefix,
+          separator,
+          false,
+          verseSearchResult,
+          highlights
+        )
       case ColumnType.ArabicSmall =>
-        buildArabicColumn(text, ArabicSmallMarkupStart, columnPrefix, separator, verseSearchResult, highlights)
+        buildArabicColumn(
+          text,
+          ArabicSmallMarkupStart,
+          columnPrefix,
+          separator,
+          false,
+          verseSearchResult,
+          highlights
+        )
       case ColumnType.ArabicTableCaption =>
-        buildArabicColumn(text, ArabicTableCaptionMarkupStart, columnPrefix, separator, verseSearchResult, highlights)
+        buildArabicColumn(
+          text,
+          ArabicTableCaptionMarkupStart,
+          columnPrefix,
+          separator,
+          false,
+          verseSearchResult,
+          highlights
+        )
       case ColumnType.Translation => s"$columnPrefix$separator[translation]#$text#"
       case ColumnType.Other       => s"$columnPrefix$separator$text"
     }
@@ -44,9 +84,11 @@ object ColumnGenerator {
     markupStart: String,
     columnPrefix: String,
     separator: String,
+    useParagraphStyle: Boolean,
     maybeVerseSearchResult: Option[VerseSearchResult],
     highlights: List[HighlightRange]
   ) = {
+    val markupEnd = if useParagraphStyle then "" else MarkupEnd
     var finalText = HighLighter.processHighlights(text, highlights)
     finalText = maybeVerseSearchResult
       .map(r => r.startVerseNumber to r.endVerseNumber)
@@ -67,7 +109,7 @@ object ColumnGenerator {
       .filter(_.appendChapterReference)
       .map(buildChapterReference)
       .getOrElse(Empty)
-    s"$columnPrefix$separator$markupStart$startSeparator$finalText$endSeparator$MarkupEnd$chapterReference"
+    s"$columnPrefix$separator$markupStart$startSeparator$finalText$endSeparator$markupEnd$chapterReference"
   }
 
   private def buildChapterReference(verseSearchResult: VerseSearchResult) = {
