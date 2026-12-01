@@ -15,7 +15,7 @@ object ColumnGenerator {
   private val NoBreakingSpace = "{nbsp}"
   private val DefaultMarkup = "##"
   private val ArabicBoldMarkupStart = "[arabicBold]#"
-  private val ArabicSmallMarkupStart = "[arabicSmall]#"
+  private val ArabicSmallMarkupStart = "[arabicSmallGray]#"
   private val ArabicTableCaptionMarkupStart = "[arabicTableCaption]#"
   private val ArabicNormalMarkupStart = "[arabicNormal]#"
   private val ArabicParagraphStyleName = ".ArabicParagraph"
@@ -122,7 +122,7 @@ object ColumnGenerator {
         .concatWithSpace(ArabicWord(verseSearchResult.chapterNumber))
         .concat(WordOrnateLeftParenthesis)
         .htmlCode
-    s"$NoBreakingSpace$Space$ArabicSmallMarkupStart$NoBreakingSpace[gray]$DefaultMarkup$chapterReference$DefaultMarkup$NoBreakingSpace$MarkupEnd"
+    s"$Space$ArabicSmallMarkupStart$chapterReference$MarkupEnd"
   }
 
   private def buildTranslationColumn(
