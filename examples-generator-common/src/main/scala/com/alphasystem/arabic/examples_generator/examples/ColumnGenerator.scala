@@ -32,7 +32,8 @@ object ColumnGenerator {
     columnData.`type` match {
       case ColumnType.Arabic =>
         val styleName = if useParagraphStyle then {
-          val finalStyle = if justifyAlign then ArabicParagraphStyleName  + JustifyAlignStyleName else ArabicParagraphStyleName
+          val finalStyle =
+            if justifyAlign then ArabicParagraphStyleName + JustifyAlignStyleName else ArabicParagraphStyleName
           s"[$finalStyle]$NewLine"
         } else ArabicNormalMarkupStart
         buildArabicColumn(
@@ -94,9 +95,7 @@ object ColumnGenerator {
       .map(r => r.startVerseNumber to r.endVerseNumber)
       .getOrElse(Seq.empty)
       .map(vn =>
-        ArabicLetterType.OrnateRightParenthesis.htmlCode + ArabicWord(vn).htmlCode + ArabicLetterType
-          .OrnateLeftParenthesis
-          .htmlCode
+        s"&#8235;${WordOrnateRightParenthesis.concat(ArabicWord(vn)).concat(WordOrnateLeftParenthesis).htmlCode}&#8236;"
       )
       .foldLeft(finalText) { case (text, verseNumber) =>
         text.replaceFirst(ArabicLetterType.EndOfAyah.htmlCode, verseNumber)
@@ -121,6 +120,6 @@ object ColumnGenerator {
         .concatWithSpace(ArabicWord(verseSearchResult.chapterNumber))
         .concat(WordOrnateLeftParenthesis)
         .htmlCode
-    s"$NewLine$ArabicSmallMarkupStart$NoBreakingSpace[gray]$DefaultMarkup$chapterReference$DefaultMarkup$NoBreakingSpace$MarkupEnd"
+    s"$NoBreakingSpace$Space$ArabicSmallMarkupStart$NoBreakingSpace[gray]$DefaultMarkup$chapterReference$DefaultMarkup$NoBreakingSpace$MarkupEnd"
   }
 }

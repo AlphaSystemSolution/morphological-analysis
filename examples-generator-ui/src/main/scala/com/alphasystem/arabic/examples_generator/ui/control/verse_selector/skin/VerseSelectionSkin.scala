@@ -275,7 +275,7 @@ class VerseSelectionSkin private[verse_selector] (control: VerseSelectionView)
       val tokens = verseText.split(" ")
       val tokensLength = tokens.length
       var subText = tokens.slice(startTokenIndex - 1, endTokenIndex).mkString(" ")
-      if endTokenIndex < tokensLength then subText += " " + ArabicWord(EndOfAyah).unicode
+      if endTokenIndex < tokensLength then subText += ArabicWord(EndOfAyah).unicode
       control.selectedText = subText
       control.tokenRange = TokenRange(startTokenIndex, endTokenIndex)
     }

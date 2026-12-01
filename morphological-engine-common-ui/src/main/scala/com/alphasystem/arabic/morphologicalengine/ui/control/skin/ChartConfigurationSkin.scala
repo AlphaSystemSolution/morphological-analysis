@@ -13,7 +13,7 @@ import org.controlsfx.control.ToggleSwitch
 import scalafx.Includes.*
 import scalafx.beans.property.{ BooleanProperty, StringProperty }
 import scalafx.geometry.Pos
-import scalafx.scene.control.{ CheckBox, ComboBox }
+import scalafx.scene.control.ComboBox
 import scalafx.scene.layout.{ BorderPane, GridPane }
 import scalafx.scene.text.Font
 

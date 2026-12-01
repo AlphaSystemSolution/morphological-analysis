@@ -5,9 +5,17 @@ package ui
 package control
 package column
 
-import examples_generator.model.{ColumnData, ColumnSettings, ColumnType, HighlightRange, HorizontalAlignment, VerseSearchResult, VerticalAlignment}
-import javafx.scene.control.{Control, Skin}
-import scalafx.beans.property.{BooleanProperty, ObjectProperty, StringProperty}
+import examples_generator.model.{
+  ColumnData,
+  ColumnSettings,
+  ColumnType,
+  HighlightRange,
+  HorizontalAlignment,
+  VerseSearchResult,
+  VerticalAlignment
+}
+import javafx.scene.control.{ Control, Skin }
+import scalafx.beans.property.{ BooleanProperty, ObjectProperty, StringProperty }
 import scalafx.collections.ObservableBuffer
 
 import java.util.UUID
