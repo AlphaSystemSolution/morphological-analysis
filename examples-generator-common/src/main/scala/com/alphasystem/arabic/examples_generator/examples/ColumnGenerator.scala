@@ -19,6 +19,8 @@ object ColumnGenerator {
   private val ArabicTableCaptionMarkupStart = "[arabicTableCaption]#"
   private val ArabicNormalMarkupStart = "[arabicNormal]#"
   private val ArabicParagraphStyleName = ".ArabicParagraph"
+  private val TranslationMarkup = "[translation]#"
+  private val TranslationParagraphStyleName = ".TranslationParagraph"
   private val JustifyAlignStyleName = ".text-justify"
   private val MarkupEnd = "#"
 
@@ -32,9 +34,8 @@ object ColumnGenerator {
     columnData.`type` match {
       case ColumnType.Arabic =>
         val styleName = if useParagraphStyle then {
-          val finalStyle =
-            if justifyAlign then ArabicParagraphStyleName + JustifyAlignStyleName else ArabicParagraphStyleName
-          s"[$finalStyle]$NewLine"
+          val justifyAlignName = if justifyAlign then JustifyAlignStyleName else ""
+          s"[$ArabicParagraphStyleName$justifyAlignName]$NewLine"
         } else ArabicNormalMarkupStart
         buildArabicColumn(
           text,
@@ -75,8 +76,9 @@ object ColumnGenerator {
           verseSearchResult,
           highlights
         )
-      case ColumnType.Translation => s"$columnPrefix$separator[translation]#$text#"
-      case ColumnType.Other       => s"$columnPrefix$separator$text"
+      case ColumnType.Translation =>
+        buildTranslationColumn(text, columnPrefix, separator, useParagraphStyle, justifyAlign)
+      case ColumnType.Other => s"$columnPrefix$separator$text"
     }
   }
 
@@ -121,5 +123,20 @@ object ColumnGenerator {
         .concat(WordOrnateLeftParenthesis)
         .htmlCode
     s"$NoBreakingSpace$Space$ArabicSmallMarkupStart$NoBreakingSpace[gray]$DefaultMarkup$chapterReference$DefaultMarkup$NoBreakingSpace$MarkupEnd"
+  }
+
+  private def buildTranslationColumn(
+    text: String,
+    columnPrefix: String,
+    separator: String,
+    useParagraphStyle: Boolean,
+    justifyAlign: Boolean
+  ) = {
+    val markupEnd = if useParagraphStyle then "" else MarkupEnd
+    val styleName = if useParagraphStyle then {
+      val justifyAlignStyle = if justifyAlign then JustifyAlignStyleName else ""
+      s"[$TranslationParagraphStyleName$justifyAlignStyle]$NewLine"
+    } else TranslationMarkup
+    s"$columnPrefix$separator$styleName$text$markupEnd"
   }
 }
