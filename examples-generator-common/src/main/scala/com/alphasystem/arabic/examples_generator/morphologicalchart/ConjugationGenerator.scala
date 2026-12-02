@@ -5,12 +5,7 @@ package morphologicalchart
 
 import arabic.model.ProNoun
 import arabic.model.ProNoun.*
-import arabic.morphologicalanalysis.morphology.model.{
-  ConversationType,
-  GenderType,
-  NounStatus,
-  NumberType
-}
+import arabic.morphologicalanalysis.morphology.model.{ ConversationType, GenderType, NounStatus, NumberType }
 import arabic.morphologicalengine.conjugation.builder.ConjugationBuilder
 import arabic.morphologicalengine.conjugation.model.*
 import arabic.morphologicalengine.conjugation.model.MorphologicalTermType.*
@@ -21,6 +16,8 @@ class ConjugationGenerator(
   conjugationBuilder: ConjugationBuilder,
   settings: Settings,
   isNestedTable: Boolean) {
+
+  import ConjugationGenerator.*
 
   private val tableWidth = settings.tableWidth.map(w => s""", width="$w%", """).getOrElse(", ")
   private val tableSeparator = if isNestedTable then "!" else "|"
@@ -222,7 +219,7 @@ class ConjugationGenerator(
     translations: Map[ProNoun, Seq[String]]
   ) =
     morphologicalTermType match {
-      case PastTense => buildVerbConjugationGroup(morphologicalTermType, detailedConjugation.pastTense, translations)
+      case PastTense    => buildVerbConjugationGroup(morphologicalTermType, detailedConjugation.pastTense, translations)
       case PresentTense =>
         buildVerbConjugationGroup(morphologicalTermType, detailedConjugation.presentTense, translations)
       case VerbalNoun =>
@@ -425,17 +422,20 @@ class ConjugationGenerator(
     translations: Option[(String, String, String)]
   )(conjugationTuple: ConjugationTuple
   ) = {
+    val buffer = ListBuffer[String]()
+
     var proNoun = createPronoun(NumberType.Plural, genderType, conversationType)
-    val plural = s"""$tableSeparator[arabicNormal]#${conjugationTuple.plural}#$proNoun """
+    buffer.addOne(s"""a$tableSeparator$ArabicParagraphStyleName$proNoun${conjugationTuple.plural}""")
 
     proNoun = createPronoun(NumberType.Dual, genderType, conversationType)
     val dual = conjugationTuple
       .dual
-      .map(value => s"""$tableSeparator[arabicNormal]#$value#$proNoun """)
+      .map(value => s"""a$tableSeparator$ArabicParagraphStyleName$proNoun$value""")
       .getOrElse(s"$tableSeparator{nbsp}")
+    buffer.addOne(dual)
 
     proNoun = createPronoun(NumberType.Singular, genderType, conversationType)
-    val singular = s"""$tableSeparator[arabicNormal]#${conjugationTuple.singular}#$proNoun """
+    buffer.addOne(s"""a$tableSeparator$ArabicParagraphStyleName$proNoun${conjugationTuple.singular}""")
 
     // if translations are provided, then they will go as a separate row after arabic text, in this case gender column will span two rows
     val genderColumnPrefix = if translations.nonEmpty then ".2+" else ""
@@ -445,25 +445,25 @@ class ConjugationGenerator(
     if showConversationTypes then conversationTypeColumnSpan = 2
     if translations.nonEmpty then conversationTypeColumnSpan += 2
 
-    val genders =
-      if showGenders then s"$genderColumnPrefix$tableSeparator[arabicTableCaption]#${genderType.toHtmlCode}# " else ""
-    val conversationTypes =
-      if showConversationTypes && genderType == GenderType.Masculine then
-        s".$conversationTypeColumnSpan+$tableSeparator[arabicTableCaption]#${conversationType.toHtmlCode}# "
-      else ""
+    if showGenders then buffer.addOne(s"$genderColumnPrefix$tableSeparator[arabicTableCaption]#${genderType.toHtmlCode}#")
+    if showConversationTypes && genderType == GenderType.Masculine then
+        buffer.addOne(s".$conversationTypeColumnSpan+$tableSeparator[arabicTableCaption]#${conversationType.toHtmlCode}#")
 
-    Seq(s"$plural$dual$singular$genders$conversationTypes") ++ translations.map(buildTranslationRow)
+    val maybeTranslation = translations.map(buildTranslationRow)
+    maybeTranslation.foreach(buffer.addOne)
+    buffer.toSeq
   }
 
   private def buildFirstPersonVerbConjugationTuple(
     translations: Option[(String, String, String)]
   )(conjugationTuple: ConjugationTuple
   ) = {
+    val buffer = ListBuffer[String]()
     var proNoun = createPronoun(NumberType.Plural, GenderType.Masculine, ConversationType.FirstPerson)
-    val plural = s"""2+$tableSeparator[arabicNormal]#${conjugationTuple.plural}#$proNoun """
+    buffer.addOne(s"""2+a$tableSeparator$ArabicParagraphStyleName$proNoun${conjugationTuple.plural}""")
 
     proNoun = createPronoun(NumberType.Singular, GenderType.Masculine, ConversationType.FirstPerson)
-    val singular = s"""$tableSeparator[arabicNormal]#${conjugationTuple.singular}#$proNoun """
+    buffer.addOne(s"""a$tableSeparator$ArabicParagraphStyleName$proNoun${conjugationTuple.singular}""")
 
     // if translations are provided then conversation type column will span two rows
     val rowspan = if translations.nonEmpty then ".2" else ""
@@ -471,18 +471,19 @@ class ConjugationGenerator(
     // if no gender column, then colspan will be 2, otherwise no colspan
     val colspan = if showGenders then "2" else ""
     val conversationTypeColumnPrefix = if rowspan.nonEmpty || colspan.nonEmpty then "+" else ""
-    val conversationTypeColumn =
-      if showConversationTypes then
-        s"$colspan$rowspan$conversationTypeColumnPrefix$tableSeparator[arabicTableCaption]#${ConversationType.FirstPerson.toHtmlCode}# "
-      else ""
 
     val genderColumnPrefix = if rowspan.nonEmpty then "+" else ""
-    val genderColumn =
-      if showGenders && !showConversationTypes then s"$rowspan$genderColumnPrefix$tableSeparator{nbsp}" else ""
+    if showGenders && !showConversationTypes then buffer.addOne(s"$rowspan$genderColumnPrefix$tableSeparator{nbsp}")
 
-    Seq(s"$plural$singular$genderColumn$conversationTypeColumn") ++ translations
-      .map(t => (t._1, "", t._3))
-      .map(buildTranslationRow)
+    if showConversationTypes then
+      buffer.addOne(
+        s"$colspan$rowspan$conversationTypeColumnPrefix$tableSeparator[arabicTableCaption]#${ConversationType.FirstPerson.toHtmlCode}#"
+      )
+
+    val maybeTranslations = translations.map(t => (t._1, "", t._3)).map(buildTranslationRow)
+    maybeTranslations.foreach(buffer.addOne)
+
+    buffer.toSeq
   }
 
   private def buildNounConjugationGroup(term: MorphologicalTermType, nounConjugationGroup: NounConjugationGroup) = {
@@ -512,24 +513,28 @@ class ConjugationGenerator(
     }
 
     buffer
-      .addOne(handleConjugationTuple(nounConjugationGroup.nominative, NounStatus.Nominative))
-      .addOne(handleConjugationTuple(nounConjugationGroup.accusative, NounStatus.Accusative))
-      .addOne(handleConjugationTuple(nounConjugationGroup.genitive, NounStatus.Genitive))
+      .addAll(handleConjugationTuple(nounConjugationGroup.nominative, NounStatus.Nominative))
+      .addAll(handleConjugationTuple(nounConjugationGroup.accusative, NounStatus.Accusative))
+      .addAll(handleConjugationTuple(nounConjugationGroup.genitive, NounStatus.Genitive))
       .addOne("")
 
     buffer.addOne(s"$tableSeparator===").toSeq
   }
 
   private def handleConjugationTuple(conjugationTuple: ConjugationTuple, nounStatus: NounStatus) = {
-    val plural = s"""$tableSeparator[arabicNormal]#${conjugationTuple.plural}# """
+    val buffer = ListBuffer[String]()
+
+    buffer.addOne(s"""a$tableSeparator$ArabicParagraphStyleName${conjugationTuple.plural}""")
+
     val dual = conjugationTuple
       .dual
-      .map(value => s"""$tableSeparator[arabicNormal]#$value# """)
+      .map(value => s"""a$tableSeparator$ArabicParagraphStyleName$value""")
       .getOrElse(s"$tableSeparator{nbsp}")
-    val singular = s"""$tableSeparator[arabicNormal]#${conjugationTuple.singular}# """
-    val nounStatusColumn =
-      if showNounStatus then s"$tableSeparator[arabicTableCaption]#${nounStatus.shortLabel.htmlCode}# " else ""
-    s"$plural$dual$singular$nounStatusColumn"
+    buffer.addOne(s"$dual")
+
+    buffer.addOne(s"""a$tableSeparator$ArabicParagraphStyleName${conjugationTuple.singular}""")
+    if showNounStatus then buffer.addOne(s"$tableSeparator[arabicTableCaption]#${nounStatus.shortLabel.htmlCode}#")
+    buffer.toSeq
   }
 
   private def buildTermCaption(term: MorphologicalTermType) =
@@ -607,7 +612,7 @@ class ConjugationGenerator(
 
   private def createPronoun(numberType: NumberType, gender: GenderType, conversationType: ConversationType) =
     if showPronouns then
-      s"{nbsp}[arabicSmallGray]##${ProNoun.fromProperties(numberType, gender, conversationType).toHtmlCode}##"
+      s"[arabicSmallGray]#${ProNoun.fromProperties(numberType, gender, conversationType).toHtmlCode}#&#0032;"
     else ""
 
   private def getTranslation(
@@ -632,10 +637,11 @@ class ConjugationGenerator(
 }
 
 object ConjugationGenerator {
+  private val ArabicParagraphStyleName = s"[.ArabicParagraph]${System.lineSeparator()}"
+
   def apply(
     conjugationBuilder: ConjugationBuilder,
     settings: Settings,
     isNestedTable: Boolean = false
-  ): ConjugationGenerator =
-    new ConjugationGenerator(conjugationBuilder, settings, isNestedTable)
+  ): ConjugationGenerator = new ConjugationGenerator(conjugationBuilder, settings, isNestedTable)
 }
