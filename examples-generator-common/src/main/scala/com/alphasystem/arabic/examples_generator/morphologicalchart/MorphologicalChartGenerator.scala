@@ -185,10 +185,8 @@ object MorphologicalChartGenerator {
 
     if showLabels then {
       buffer
-        .addOne(s">.^|[arabicSmall]#${header.templateTypeLabel}#")
-        .addOne("")
-        .addOne(s"[arabicSmall]#${header.weightLabel}#")
-        .addOne("")
+        .addOne(s">.^a|[arabicSmall]#${header.templateTypeLabel}# +")
+        .addOne(s"[arabicSmall]#${header.weightLabel}# +")
         .addOne(s"[arabicSmall]#${header.verbTypeLabel}#")
     }
 
