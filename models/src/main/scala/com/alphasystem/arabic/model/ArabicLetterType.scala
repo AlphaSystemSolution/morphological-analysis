@@ -171,6 +171,8 @@ enum ArabicLetterType(val code: Char, val unicode: Char)
 
   case NewLine extends ArabicLetterType('\n', '\n')
 
+  override lazy val displayName: String = name()
+
   override val label: String = ArabicWord(ArabicLetter(this)).unicode
 
   override def htmlCode: String = toHtmlCodeString(unicode)
