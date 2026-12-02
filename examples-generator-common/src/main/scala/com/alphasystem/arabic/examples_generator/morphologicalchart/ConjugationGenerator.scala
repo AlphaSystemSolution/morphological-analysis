@@ -637,7 +637,7 @@ class ConjugationGenerator(
 }
 
 object ConjugationGenerator {
-  private val ArabicParagraphStyleName = s"[.ArabicParagraph]${System.lineSeparator()}"
+  val ArabicParagraphStyleName: String = s"[.ArabicParagraph]${System.lineSeparator()}"
 
   def apply(
     conjugationBuilder: ConjugationBuilder,
