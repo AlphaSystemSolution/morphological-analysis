@@ -445,9 +445,10 @@ class ConjugationGenerator(
     if showConversationTypes then conversationTypeColumnSpan = 2
     if translations.nonEmpty then conversationTypeColumnSpan += 2
 
-    if showGenders then buffer.addOne(s"$genderColumnPrefix$tableSeparator[arabicTableCaption]#${genderType.toHtmlCode}#")
+    if showGenders then
+      buffer.addOne(s"$genderColumnPrefix$tableSeparator[arabicTableCaption]#${genderType.toHtmlCode}#")
     if showConversationTypes && genderType == GenderType.Masculine then
-        buffer.addOne(s".$conversationTypeColumnSpan+$tableSeparator[arabicTableCaption]#${conversationType.toHtmlCode}#")
+      buffer.addOne(s".$conversationTypeColumnSpan+$tableSeparator[arabicTableCaption]#${conversationType.toHtmlCode}#")
 
     val maybeTranslation = translations.map(buildTranslationRow)
     maybeTranslation.foreach(buffer.addOne)

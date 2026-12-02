@@ -10,7 +10,9 @@ import scala.collection.mutable.ListBuffer
 object SingleConjugationRequestGenerator {
 
   private[morphologicalchart] def runConjugation(
-    conjugationBuilder: ConjugationBuilder, singleConjugation: SingleConjugation): Seq[String] = {
+    conjugationBuilder: ConjugationBuilder,
+    singleConjugation: SingleConjugation
+  ): Seq[String] = {
     val settings = singleConjugation.settings
     val tableWidth = settings.tableWidth.getOrElse(60)
     val conjugationGenerator =

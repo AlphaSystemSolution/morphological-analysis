@@ -54,8 +54,8 @@ class AsciiDocGeneratorSpec extends FunSuite {
         testAttributes,
         "// tag::test[]",
         s"""[cols="<.^25%,>.<20%,^.>55%", align="center", halign="center", valign="center", frame="all", grid="all"${separatorValue(
-          separator
-        )}]""",
+            separator
+          )}]""",
         s"$separator===",
         "",
         s"$separator===",
@@ -161,8 +161,8 @@ class AsciiDocGeneratorSpec extends FunSuite {
         attributes,
         "// tag::test[]",
         s"""[cols="<.^25%,>.<20%,^.>55%", align="center", halign="center", valign="center", frame="all", grid="all"${separatorValue(
-          separator
-        )}]""",
+            separator
+          )}]""",
         s"$separator===",
         "",
         s"$separator===",
