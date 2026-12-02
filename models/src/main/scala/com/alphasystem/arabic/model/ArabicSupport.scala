@@ -5,6 +5,12 @@ package model
 trait ArabicSupport {
 
   def index = 0
+  lazy val displayName: String = {
+    var name = getClass.getSimpleName
+    name = if Option(name).isEmpty then "$" else name
+    name = name.replace("$", "").trim
+    name
+  }
   def label: String
 }
 
