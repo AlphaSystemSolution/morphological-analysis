@@ -403,6 +403,7 @@ lazy val root = project
     `morphological-engine-common-ui`,
     `morphological-engine-ui`,
     `morphological-engine-server`,
+    `examples-generator-common`,
     `examples-generator-ui`,
     `asciidoc-editor-ui`
   )
