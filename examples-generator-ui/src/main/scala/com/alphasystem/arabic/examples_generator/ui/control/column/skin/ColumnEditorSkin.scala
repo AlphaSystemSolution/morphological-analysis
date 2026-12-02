@@ -105,7 +105,7 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
       nv match {
         case ColumnType.Translation | ColumnType.Other =>
           textArea.nodeOrientation = LeftToRight
-          textArea.font = preferences.englishFont
+          textArea.font = preferences.englishFont(20)
         case _ =>
           textArea.nodeOrientation = RightToLeft
           textArea.font = preferences.arabicFont
