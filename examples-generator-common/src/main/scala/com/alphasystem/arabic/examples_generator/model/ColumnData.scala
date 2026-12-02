@@ -44,7 +44,8 @@ case class ColumnSettings(
   rowSpan: Int = 1,
   horizontalAlignment: HorizontalAlignment = HorizontalAlignment.Default,
   verticalAlignment: VerticalAlignment = VerticalAlignment.Default,
-  useParagraphStyle: Option[Boolean] = None) {
+  useParagraphStyle: Option[Boolean] = None,
+  columnFormat: Option[ColumnFormat] = None) {
 
   lazy val columnPrefix: String = {
     val cSpan = if colSpan == 1 then "" else s"$colSpan"
@@ -105,3 +106,13 @@ case class VerseSearchResult(
   endTokenIndex: Int,
   text: String,
   appendChapterReference: Boolean)
+
+enum ColumnFormat(val value: String) extends Enum[ColumnFormat] {
+  case Default extends ColumnFormat('\u2014'.toString)
+  case AsciiDoc extends ColumnFormat("a")
+  case Emphasis extends ColumnFormat("e")
+  case Header extends ColumnFormat("h")
+  case Literal extends ColumnFormat("l")
+  case Monospace extends ColumnFormat("m")
+  case Strong extends ColumnFormat("s")
+}

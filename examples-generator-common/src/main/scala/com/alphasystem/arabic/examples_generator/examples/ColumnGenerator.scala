@@ -5,7 +5,7 @@ package examples
 
 import arabic.model.ArabicLetters.{ ChapterPrefixWord, WordOrnateLeftParenthesis, WordOrnateRightParenthesis }
 import arabic.model.{ ArabicLetterType, ArabicWord }
-import examples_generator.model.{ ColumnData, ColumnType, HighlightRange, VerseSearchResult }
+import examples_generator.model.{ ColumnData, ColumnFormat, ColumnType, HighlightRange, VerseSearchResult }
 
 object ColumnGenerator {
 
@@ -29,8 +29,9 @@ object ColumnGenerator {
     val columnPrefix = columnData.columnPrefix
     val highlights = columnData.highlights.toList
     val verseSearchResult = columnData.verseSearchResult
-    val useParagraphStyle = columnData.settings.flatMap(_.useParagraphStyle).getOrElse(false)
-    val justifyAlign = columnData.settings.exists(_.justifyAlign)
+    val settings = columnData.settings
+    val useParagraphStyle = settings.flatMap(_.useParagraphStyle).getOrElse(false)
+    val justifyAlign = settings.exists(_.justifyAlign)
     columnData.`type` match {
       case ColumnType.Arabic =>
         val styleName = if useParagraphStyle then {
@@ -78,7 +79,14 @@ object ColumnGenerator {
         )
       case ColumnType.Translation =>
         buildTranslationColumn(text, columnPrefix, separator, useParagraphStyle, justifyAlign)
-      case ColumnType.Other => s"$columnPrefix$separator$text"
+      case ColumnType.Other =>
+        val updatedColumnPrefix = settings
+          .flatMap(_.columnFormat)
+          .filterNot(_ == ColumnFormat.Default)
+          .map(_.value)
+          .map(columnPrefix + _)
+          .getOrElse(columnPrefix)
+        s"$updatedColumnPrefix$separator$text"
     }
   }
 
