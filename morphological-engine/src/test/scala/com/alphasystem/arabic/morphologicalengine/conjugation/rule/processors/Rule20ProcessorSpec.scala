@@ -11,6 +11,14 @@ import conjugation.model.{ MorphologicalTermType, NamedTemplate, OutputFormat }
 
 class Rule20ProcessorSpec extends BaseRuleProcessorSpec {
 
+  test("Verb-based types include passive present and both jussive forms without duplicates") {
+    val types = MorphologicalTermType.VerbBasedTypes
+    assert(types.contains(MorphologicalTermType.PresentPassiveTense))
+    assert(types.contains(MorphologicalTermType.PresentTenseJussive))
+    assert(types.contains(MorphologicalTermType.PresentPassiveTenseJussive))
+    assertEquals(types.distinct, types)
+  }
+
   test("Waw at 4th index") {
     val processingContext =
       ProcessingContext(
