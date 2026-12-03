@@ -6,11 +6,14 @@ import org.jdom2.filter.Filters
 import org.jdom2.input.SAXBuilder
 import org.jdom2.xpath.XPathFactory
 
+import scala.annotation.tailrec
 import scala.jdk.CollectionConverters.*
 
 /** Provides functionality to search for specific verses in the Quranic text from an XML file.
   */
 class VerseSearch {
+
+  import VerseSearch.*
 
   private val builder = new SAXBuilder
   private val document = builder.build("quran-simple.xml".asResourceUrl)
@@ -69,7 +72,7 @@ class VerseSearch {
 
       if result.isBlank then
         throw new RuntimeException(s"Verse $chapterNumber:$verseNumber($startTokenIndex, $endTokenIndex) is empty")
-      else result
+      else normalizeLigatures(result)
     }
   }
 
@@ -90,10 +93,54 @@ class VerseSearch {
     val elements = xpath.evaluate(document).asScala.toSeq
     if elements.isEmpty then throw new RuntimeException(s"No result found")
     (startVerseIndex to endVerseIndex).zip(elements.map(_.getAttributeValue("text"))).map { case (index, text) =>
-      VerseResult(index, text)
+      VerseResult(index, normalizeLigatures(text))
     }
   }
 
+  private def normalizeLigatures(text: String): String = normalizeLigatures(text.split(" ").toList, Nil).mkString(" ")
+
+  /** Normalize ligatures such that it merges to previous letter (if applicable).
+    *
+    * The ligatures are separate word in tanzil.net data which doesn't appear correctly MS Word. This function is to
+    * normalize result.
+    * @param inputs
+    *   input strings
+    * @param result
+    *   result strings
+    * @return
+    *   Normalized strings with ligature(s) merged to previous letter
+    */
+  @tailrec
+  private def normalizeLigatures(inputs: List[String], result: List[String]): List[String] = {
+    inputs match {
+      case Nil          => result
+      case head :: tail =>
+        val updatedResult =
+          if Ligatures.contains(head) then
+            result.lastOption match {
+              // if there is already a word then append ligature to it
+              case Some(value) => result.dropRight(1) :+ (value + head)
+
+              // if ligature is the first element then insert it as it is
+              case None => result :+ head
+            }
+          else result :+ head
+        normalizeLigatures(tail, updatedResult)
+    }
+  }
+}
+
+object VerseSearch {
+  def apply(): VerseSearch = new VerseSearch()
+
+  private val Ligatures = Seq(
+    '\u06D6'.toString, // SmallHighLigatureSad
+    '\u06D7'.toString, // SmallHighLigatureQaf
+    '\u06D8'.toString, // SmallHighLigatureMeem
+    '\u06D9'.toString, // SmallHighLigatureLamAlif
+    '\u06DA'.toString, // SmallHighJeem
+    '\u06DB'.toString // SmallHighThreeDots
+  )
 }
 
 case class ChapterInfo(chapterNumber: Int, chapterName: String, verseCount: Int)

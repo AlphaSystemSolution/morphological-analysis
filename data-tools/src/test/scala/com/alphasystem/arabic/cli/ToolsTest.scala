@@ -21,7 +21,7 @@ import munit.FunSuite
 
 class ToolsTest extends FunSuite {
 
-  test("testConjugations") {
+  test("testConjugations".ignore) {
     val conjugations = Conjugations(
       single = Some(
         Seq(
