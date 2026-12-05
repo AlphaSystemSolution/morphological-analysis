@@ -5,7 +5,7 @@ package examples
 
 import arabic.model.ArabicLetters.{ ChapterPrefixWord, WordOrnateLeftParenthesis, WordOrnateRightParenthesis }
 import arabic.model.{ ArabicLetterType, ArabicWord }
-import examples_generator.model.{ ColumnData, ColumnType, HighlightRange, VerseSearchResult }
+import examples_generator.model.{ ColumnData, ColumnFormat, ColumnType, HighlightRange, VerseSearchResult }
 
 object ColumnGenerator {
 
@@ -15,9 +15,13 @@ object ColumnGenerator {
   private val NoBreakingSpace = "{nbsp}"
   private val DefaultMarkup = "##"
   private val ArabicBoldMarkupStart = "[arabicBold]#"
-  private val ArabicSmallMarkupStart = "[arabicSmall]#"
+  private val ArabicSmallMarkupStart = "[arabicSmallGray]#"
   private val ArabicTableCaptionMarkupStart = "[arabicTableCaption]#"
   private val ArabicNormalMarkupStart = "[arabicNormal]#"
+  private val ArabicParagraphStyleName = ".ArabicParagraph"
+  private val TranslationMarkup = "[translation]#"
+  private val TranslationParagraphStyleName = ".TranslationParagraph"
+  private val JustifyAlignStyleName = ".text-justify"
   private val MarkupEnd = "#"
 
   def buildColumn(separator: String)(columnData: ColumnData): String = {
@@ -25,17 +29,64 @@ object ColumnGenerator {
     val columnPrefix = columnData.columnPrefix
     val highlights = columnData.highlights.toList
     val verseSearchResult = columnData.verseSearchResult
+    val settings = columnData.settings
+    val useParagraphStyle = settings.flatMap(_.useParagraphStyle).getOrElse(false)
+    val justifyAlign = settings.exists(_.justifyAlign)
     columnData.`type` match {
       case ColumnType.Arabic =>
-        buildArabicColumn(text, ArabicNormalMarkupStart, columnPrefix, separator, verseSearchResult, highlights)
+        val styleName = if useParagraphStyle then {
+          val justifyAlignName = if justifyAlign then JustifyAlignStyleName else ""
+          s"[$ArabicParagraphStyleName$justifyAlignName]$NewLine"
+        } else ArabicNormalMarkupStart
+        buildArabicColumn(
+          text,
+          styleName,
+          columnPrefix,
+          separator,
+          useParagraphStyle,
+          verseSearchResult,
+          highlights
+        )
       case ColumnType.ArabicBold =>
-        buildArabicColumn(text, ArabicBoldMarkupStart, columnPrefix, separator, verseSearchResult, highlights)
+        buildArabicColumn(
+          text,
+          ArabicBoldMarkupStart,
+          columnPrefix,
+          separator,
+          false,
+          verseSearchResult,
+          highlights
+        )
       case ColumnType.ArabicSmall =>
-        buildArabicColumn(text, ArabicSmallMarkupStart, columnPrefix, separator, verseSearchResult, highlights)
+        buildArabicColumn(
+          text,
+          ArabicSmallMarkupStart,
+          columnPrefix,
+          separator,
+          false,
+          verseSearchResult,
+          highlights
+        )
       case ColumnType.ArabicTableCaption =>
-        buildArabicColumn(text, ArabicTableCaptionMarkupStart, columnPrefix, separator, verseSearchResult, highlights)
-      case ColumnType.Translation => s"$columnPrefix$separator[translation]#$text#"
-      case ColumnType.Other       => s"$columnPrefix$separator$text"
+        buildArabicColumn(
+          text,
+          ArabicTableCaptionMarkupStart,
+          columnPrefix,
+          separator,
+          false,
+          verseSearchResult,
+          highlights
+        )
+      case ColumnType.Translation =>
+        buildTranslationColumn(text, columnPrefix, separator, useParagraphStyle, justifyAlign)
+      case ColumnType.Other =>
+        val updatedColumnPrefix = settings
+          .flatMap(_.columnFormat)
+          .filterNot(_ == ColumnFormat.Default)
+          .map(_.value)
+          .map(columnPrefix + _)
+          .getOrElse(columnPrefix)
+        s"$updatedColumnPrefix$separator$text"
     }
   }
 
@@ -44,17 +95,17 @@ object ColumnGenerator {
     markupStart: String,
     columnPrefix: String,
     separator: String,
+    useParagraphStyle: Boolean,
     maybeVerseSearchResult: Option[VerseSearchResult],
     highlights: List[HighlightRange]
   ) = {
+    val markupEnd = if useParagraphStyle then "" else MarkupEnd
     var finalText = HighLighter.processHighlights(text, highlights)
     finalText = maybeVerseSearchResult
       .map(r => r.startVerseNumber to r.endVerseNumber)
       .getOrElse(Seq.empty)
       .map(vn =>
-        ArabicLetterType.OrnateRightParenthesis.htmlCode + ArabicWord(vn).htmlCode + ArabicLetterType
-          .OrnateLeftParenthesis
-          .htmlCode
+        s"&#8235;${WordOrnateRightParenthesis.concat(ArabicWord(vn)).concat(WordOrnateLeftParenthesis).htmlCode}&#8236;"
       )
       .foldLeft(finalText) { case (text, verseNumber) =>
         text.replaceFirst(ArabicLetterType.EndOfAyah.htmlCode, verseNumber)
@@ -67,7 +118,7 @@ object ColumnGenerator {
       .filter(_.appendChapterReference)
       .map(buildChapterReference)
       .getOrElse(Empty)
-    s"$columnPrefix$separator$markupStart$startSeparator$finalText$endSeparator$MarkupEnd$chapterReference"
+    s"$columnPrefix$separator$markupStart$startSeparator$finalText$endSeparator$markupEnd$chapterReference"
   }
 
   private def buildChapterReference(verseSearchResult: VerseSearchResult) = {
@@ -79,6 +130,21 @@ object ColumnGenerator {
         .concatWithSpace(ArabicWord(verseSearchResult.chapterNumber))
         .concat(WordOrnateLeftParenthesis)
         .htmlCode
-    s"$NewLine$ArabicSmallMarkupStart$NoBreakingSpace[gray]$DefaultMarkup$chapterReference$DefaultMarkup$NoBreakingSpace$MarkupEnd"
+    s"$Space$ArabicSmallMarkupStart$chapterReference$MarkupEnd"
+  }
+
+  private def buildTranslationColumn(
+    text: String,
+    columnPrefix: String,
+    separator: String,
+    useParagraphStyle: Boolean,
+    justifyAlign: Boolean
+  ) = {
+    val markupEnd = if useParagraphStyle then "" else MarkupEnd
+    val styleName = if useParagraphStyle then {
+      val justifyAlignStyle = if justifyAlign then JustifyAlignStyleName else ""
+      s"[$TranslationParagraphStyleName$justifyAlignStyle]$NewLine"
+    } else TranslationMarkup
+    s"$columnPrefix$separator$styleName$text$markupEnd"
   }
 }

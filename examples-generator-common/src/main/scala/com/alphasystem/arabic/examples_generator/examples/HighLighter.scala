@@ -30,8 +30,8 @@ object HighLighter {
     tokenInfos: Seq[TokenInfo]
   ): String = {
     highlights match {
-      case Nil if token.isBlank => result
-      case Nil                  => s"${encode(token)}$result"
+      case Nil if token.isBlank                                   => result
+      case Nil                                                    => s"${encode(token)}$result"
       case HighlightRange(_, tokenStart, tokenEnd, color) :: tail =>
         val startOffset = tokenOffset(tokenStart, tokenInfos)
         val endOffset = tokenOffset(tokenEnd, tokenInfos, endOffset = true)

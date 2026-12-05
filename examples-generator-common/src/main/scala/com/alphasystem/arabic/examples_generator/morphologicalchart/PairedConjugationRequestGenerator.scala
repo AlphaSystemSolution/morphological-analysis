@@ -7,7 +7,10 @@ import arabic.morphologicalengine.conjugation.builder.ConjugationBuilder
 
 object PairedConjugationRequestGenerator {
 
-  private[morphologicalchart] def runConjugation(conjugationBuilder: ConjugationBuilder, pairedConjugation: PairedConjugation) = {
+  private[morphologicalchart] def runConjugation(
+    conjugationBuilder: ConjugationBuilder,
+    pairedConjugation: PairedConjugation
+  ) = {
     val userSettings = pairedConjugation.settings
     val overriddenSettings =
       Settings(

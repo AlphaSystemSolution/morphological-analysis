@@ -9,7 +9,7 @@ import arabic.persistence.DatabaseSettings
 import com.alphasystem.arabic.examples_generator.morphologicalchart.RootInfo
 import morphologicalengine.conjugation.builder.ConjugationBuilder
 import morphologicalengine.conjugation.model.OutputFormat.Unicode
-import morphologicalengine.asciidoc_generator.*
+import arabic.examples_generator.morphologicalchart.updateRootInfo
 import morphologicalengine.conjugation.forms.noun.VerbalNoun
 import morphologicalengine.conjugation.model.NamedTemplate.{
   FormICategoryAGroupATemplate,

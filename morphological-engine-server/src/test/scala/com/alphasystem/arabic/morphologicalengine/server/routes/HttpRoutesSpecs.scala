@@ -29,6 +29,7 @@ class HttpRoutesSpecs extends MunitRouteTestSupport with RouteTest with Marshall
 
   test("build document") {
     val conjugationTemplate = ConjugationTemplate(
+      tag = "build-document-test",
       inputs = Seq(
         ConjugationInput(
           namedTemplate = NamedTemplate.FormICategoryAGroupUTemplate,

@@ -15,7 +15,7 @@ object ConjugationsFileGenerator {
 
   def generateDocument(
     conjugations: Conjugations,
-    destPath: Path,
+    destPath: Path
   ): Unit = {
     val attributes = asciidoc.loadAttributes(destPath.getParent)
     val buffer = ListBuffer(attributes)

@@ -395,7 +395,7 @@ object MorphologicalTermType {
       PastTense,
       PresentTense,
       PastPassiveTense,
-      PresentTenseJussive,
+      PresentPassiveTense,
       PresentTenseJussive,
       PresentPassiveTenseJussive,
       Imperative,

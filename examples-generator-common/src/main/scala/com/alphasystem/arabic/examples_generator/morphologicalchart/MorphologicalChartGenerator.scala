@@ -4,9 +4,15 @@ package examples_generator
 package morphologicalchart
 
 import arabic.morphologicalengine.conjugation.builder.ConjugationBuilder
-import arabic.morphologicalengine.conjugation.model.{AbbreviatedConjugation, ConjugationHeader, MorphologicalChart, OutputFormat}
-import arabic.morphologicalengine.generator.model.{ChartConfiguration, ConjugationTemplate}
-import arabic.morphologicalengine.{AdverbPrefix, ForbiddenPrefix, ImperativePrefix, ParticiplePrefix}
+import arabic.morphologicalengine.conjugation.model.{
+  AbbreviatedConjugation,
+  ConjugationHeader,
+  MorphologicalChart,
+  OutputFormat
+}
+import arabic.morphologicalengine.generator.model.{ ChartConfiguration, ConjugationTemplate }
+import arabic.morphologicalengine.{ AdverbPrefix, ForbiddenPrefix, ImperativePrefix, ParticiplePrefix }
+import com.alphasystem.arabic.examples_generator.morphologicalchart.ConjugationGenerator.ArabicParagraphStyleName
 
 import scala.collection.mutable.ListBuffer
 
@@ -27,9 +33,7 @@ object MorphologicalChartGenerator {
     val chartConfiguration = conjugationTemplate.chartConfiguration
     val conjugationGenerator = ConjugationGenerator(
       conjugationBuilder,
-      Settings(showTermTypeCaption =
-        Some(chartConfiguration.showMorphologicalTermCaptionInDetailConjugation)
-      ),
+      Settings(showTermTypeCaption = Some(chartConfiguration.showMorphologicalTermCaptionInDetailConjugation)),
       isNestedTable = true
     )
 
@@ -41,7 +45,6 @@ object MorphologicalChartGenerator {
     inputs
       .zipWithIndex
       .foreach { (conjugationInput, index) =>
-
         val chart = conjugationBuilder.doConjugation(
           input = conjugationInput,
           outputFormat = OutputFormat.Html,
@@ -126,7 +129,15 @@ object MorphologicalChartGenerator {
 
   private def createTitleRow(id: String, title: String) = {
     val buffer = ListBuffer[String]()
-    buffer.addOne(s"[[$id]]").addOne("[.text-center]").addOne(s"== [arabicHeading1]#$title#").addOne("").toSeq
+    buffer
+      .addOne(s"[[$id]]")
+      .addOne("[.text-center]")
+      .addOne(s"== [arabicHeading1]#$title#")
+      .addOne("")
+      .addOne("[.NoSpacing]")
+      .addOne("{nbsp}")
+      .addOne("")
+      .toSeq
   }
 
   private def handleAbbreviatedConjugation(
@@ -174,10 +185,8 @@ object MorphologicalChartGenerator {
 
     if showLabels then {
       buffer
-        .addOne(s">.^|[arabicSmall]#${header.templateTypeLabel}#")
-        .addOne("")
-        .addOne(s"[arabicSmall]#${header.weightLabel}#")
-        .addOne("")
+        .addOne(s">.^a|[arabicSmall]#${header.templateTypeLabel}# +")
+        .addOne(s"[arabicSmall]#${header.weightLabel}# +")
         .addOne(s"[arabicSmall]#${header.verbTypeLabel}#")
     }
 
@@ -188,7 +197,7 @@ object MorphologicalChartGenerator {
     val verbalNounsValues = buildNounValues(ac.verbalNouns)
     val line =
       s"${ac.pastTense}&#0032;${ac.presentTense}$verbalNounsValues$ParticiplePrefixAsciidoc&#0032;${ac.activeParticiple}"
-    s"2+^.^|[arabicNormal]#$line#"
+    s"2+^.^a|$ArabicParagraphStyleName$line"
   }
 
   private def buildPassiveLine(ac: AbbreviatedConjugation) = {
@@ -196,7 +205,7 @@ object MorphologicalChartGenerator {
       val verbalNounsValues = buildNounValues(ac.verbalNouns)
       val line =
         s"${ac.pastPassiveTense.getOrElse("")}&#0032;${ac.presentPassiveTense.getOrElse("")}$verbalNounsValues$ParticiplePrefixAsciidoc&#0032;${ac.passiveParticiple.getOrElse("")}"
-      s"2+^.^|[arabicNormal]#$line#"
+      s"2+^.^a|$ArabicParagraphStyleName$line"
     } else ""
   }
 
@@ -209,6 +218,6 @@ object MorphologicalChartGenerator {
     val adverbValues =
       if adverbs.nonEmpty then s"&#0032;$AdverbsPrefixAsciidoc&#0032;${adverbs.mkString(" {waw}")}"
       else ""
-    s"2+^.^|[arabicNormal]#{nbsp}$line$adverbValues#"
+    s"2+^.^a|$ArabicParagraphStyleName$line$adverbValues"
   }
 }

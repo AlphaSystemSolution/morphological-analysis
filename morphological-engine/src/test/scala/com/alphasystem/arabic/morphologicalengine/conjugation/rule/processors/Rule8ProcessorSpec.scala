@@ -104,7 +104,7 @@ class Rule8ProcessorSpec extends BaseRuleProcessorSpec {
 
     val baseWord = Form.fromNamedTemplate(processingContext.namedTemplate).forbidden.rootWord
     val expected = ArabicWord(
-      ArabicLetters.LetterLam,
+      ArabicLetters.LamWithFatha,
       ArabicLetters.LetterAlif,
       ArabicLetters.LetterSpace,
       ArabicLetters.TaWithFatha,

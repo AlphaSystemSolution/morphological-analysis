@@ -3,14 +3,14 @@ package arabic
 package examples_generator
 package examples
 
-import examples_generator.model.{ExampleData, RowData}
+import examples_generator.model.{ ExampleData, RowData }
 
-import java.nio.file.{Files, Path}
+import java.nio.file.{ Files, Path }
 import scala.collection.mutable.ListBuffer
 import scala.jdk.CollectionConverters.*
 
 object ExampleFileGenerator {
-  
+
   private[examples] def buildTable(
     exampleData: ExampleData,
     nestedTable: Boolean = false,

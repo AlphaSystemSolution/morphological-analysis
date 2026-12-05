@@ -9,6 +9,7 @@ package skin
 import control.verse_selector.VerseSelectionDialog
 import examples_generator.model.{
   Color,
+  ColumnFormat,
   ColumnType,
   HighlightRange,
   HorizontalAlignment,
@@ -18,6 +19,7 @@ import examples_generator.model.{
 }
 import arabic.fx.ui.util.*
 import javafx.scene.control.SkinBase
+import org.controlsfx.control.ToggleSwitch
 import scalafx.collections.ObservableBuffer
 import scalafx.Includes.*
 import scalafx.application.{ JFXApp3, Platform }
@@ -103,7 +105,7 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
       nv match {
         case ColumnType.Translation | ColumnType.Other =>
           textArea.nodeOrientation = LeftToRight
-          textArea.font = preferences.englishFont
+          textArea.font = preferences.englishFont(20)
         case _ =>
           textArea.nodeOrientation = RightToLeft
           textArea.font = preferences.arabicFont
@@ -121,6 +123,21 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
 
   private val verticalAlignmentComboBox = new ComboBox[VerticalAlignment](VerticalAlignment.values.toSeq)
   control.verticalAlignmentProperty.bindBidirectional(verticalAlignmentComboBox.valueProperty())
+
+  private val useParagraphStyleToggleSwitch = new ToggleSwitch()
+  control.useParagraphStyleProperty.bindBidirectional(useParagraphStyleToggleSwitch.selectedProperty())
+  private val columnFormatComboBox = new ComboBox[ColumnFormat](ColumnFormat.values.toSeq)
+  control.columnFormatProperty.bindBidirectional(columnFormatComboBox.valueProperty())
+  control
+    .columnTypeProperty
+    .onChange((_, _, nv) => {
+      if nv == ColumnType.Other then {
+        columnFormatComboBox.disable = false
+      } else {
+        control.columnFormat = ColumnFormat.Default
+        columnFormatComboBox.disable = true
+      }
+    })
 
   private val tokenStartTextField = createPositiveIntegerTextField
   private val locationStartTextField = createPositiveIntegerTextField
@@ -194,6 +211,10 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
     gridPane.add(textArea, 1, row, 3, 1)
 
     row += 1
+    gridPane.add(createLabel("Column Content Format:"), 0, row)
+    gridPane.add(columnFormatComboBox, 1, row)
+
+    row += 1
     gridPane.add(createLabel("Column Settings:"), 0, row)
 
     row += 1
@@ -210,6 +231,10 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
     gridPane.add(horizontalAlignmentComboBox, 1, row)
     gridPane.add(createLabel("Vertical Alignment:"), 2, row)
     gridPane.add(verticalAlignmentComboBox, 3, row)
+
+    row += 1
+    gridPane.add(createLabel("Use Paragraph Style:"), 0, row)
+    gridPane.add(useParagraphStyleToggleSwitch, 1, row)
 
     row += 1
     gridPane.add(Separator(Orientation.Horizontal), 0, row, 4, 1)

@@ -215,7 +215,7 @@ object ArabicWord {
             (maybeArabicLetterType, maybeDiacriticType) match
               case (Some(value), None) =>
                 ls :+ (value, ListBuffer[DiacriticType]())
-              case (None, Some(value)) =>
+              case (_, Some(value)) =>
                 if ls.isEmpty then
                   throw new IllegalArgumentException(
                     s"word must start with a letter: $source"
@@ -229,7 +229,7 @@ object ArabicWord {
                 if c == ' ' then ls :+ (ArabicLetterType.Space, ListBuffer[DiacriticType]())
                 else
                   throw new IllegalArgumentException(
-                    s"unmapped character: ${Integer.toHexString(c.asDigit)}"
+                    s"unmapped character: U+${Integer.toHexString(c.toInt).toUpperCase}"
                   )
           }
           .map { case (letter, diacritics) =>

@@ -29,6 +29,7 @@ enum HorizontalAlignment(val value: String) extends Enum[HorizontalAlignment] {
   case Left extends HorizontalAlignment("<")
   case Right extends HorizontalAlignment(">")
   case Center extends HorizontalAlignment("^")
+  case Justify extends HorizontalAlignment("")
 }
 
 enum VerticalAlignment(val value: String) extends Enum[VerticalAlignment] {
@@ -42,7 +43,9 @@ case class ColumnSettings(
   colSpan: Int = 1,
   rowSpan: Int = 1,
   horizontalAlignment: HorizontalAlignment = HorizontalAlignment.Default,
-  verticalAlignment: VerticalAlignment = VerticalAlignment.Default) {
+  verticalAlignment: VerticalAlignment = VerticalAlignment.Default,
+  useParagraphStyle: Option[Boolean] = None,
+  columnFormat: Option[ColumnFormat] = None) {
 
   lazy val columnPrefix: String = {
     val cSpan = if colSpan == 1 then "" else s"$colSpan"
@@ -53,9 +56,12 @@ case class ColumnSettings(
     val hAlign = horizontalAlignment.value
     val vAlign = verticalAlignment.value
     val alignment = hAlign + vAlign
+    val asciidocFormatting = if useParagraphStyle.getOrElse(false) then "a" else ""
 
-    span + alignment
+    span + alignment + asciidocFormatting
   }
+
+  lazy val justifyAlign: Boolean = HorizontalAlignment.Justify == horizontalAlignment
 }
 
 case class TokenHighLight(index: Int, locationIndex: Option[Int] = None)
@@ -100,3 +106,13 @@ case class VerseSearchResult(
   endTokenIndex: Int,
   text: String,
   appendChapterReference: Boolean)
+
+enum ColumnFormat(val value: String) extends Enum[ColumnFormat] {
+  case Default extends ColumnFormat('\u2014'.toString)
+  case AsciiDoc extends ColumnFormat("a")
+  case Emphasis extends ColumnFormat("e")
+  case Header extends ColumnFormat("h")
+  case Literal extends ColumnFormat("l")
+  case Monospace extends ColumnFormat("m")
+  case Strong extends ColumnFormat("s")
+}
