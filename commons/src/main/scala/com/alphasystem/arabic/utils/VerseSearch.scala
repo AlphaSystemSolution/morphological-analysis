@@ -72,7 +72,7 @@ class VerseSearch {
 
       if result.isBlank then
         throw new RuntimeException(s"Verse $chapterNumber:$verseNumber($startTokenIndex, $endTokenIndex) is empty")
-      else normalizeLigatures(result)
+      else normalizePauseMarks(result)
     }
   }
 
@@ -93,15 +93,15 @@ class VerseSearch {
     val elements = xpath.evaluate(document).asScala.toSeq
     if elements.isEmpty then throw new RuntimeException(s"No result found")
     (startVerseIndex to endVerseIndex).zip(elements.map(_.getAttributeValue("text"))).map { case (index, text) =>
-      VerseResult(index, normalizeLigatures(text))
+      VerseResult(index, normalizePauseMarks(text))
     }
   }
 
-  private def normalizeLigatures(text: String): String = normalizeLigatures(text.split(" ").toList, Nil).mkString(" ")
+  private def normalizePauseMarks(text: String): String = normalizePauseMarks(text.split(" ").toList, Nil).mkString(" ")
 
-  /** Normalize ligatures such that it merges to previous letter (if applicable).
+  /** Normalize pause marks such that it merges to previous letter (if applicable).
     *
-    * The ligatures are separate word in tanzil.net data which doesn't appear correctly MS Word. This function is to
+    * The pause marks are separate word in tanzil.net data which doesn't appear correctly MS Word. This function is to
     * normalize result.
     * @param inputs
     *   input strings
@@ -111,12 +111,12 @@ class VerseSearch {
     *   Normalized strings with ligature(s) merged to previous letter
     */
   @tailrec
-  private def normalizeLigatures(inputs: List[String], result: List[String]): List[String] = {
+  private def normalizePauseMarks(inputs: List[String], result: List[String]): List[String] = {
     inputs match {
       case Nil          => result
       case head :: tail =>
         val updatedResult =
-          if Ligatures.contains(head) then
+          if PauseMarks.contains(head) then
             result.lastOption match {
               // if there is already a word then append ligature to it
               case Some(value) => result.dropRight(1) :+ (value + head)
@@ -125,7 +125,7 @@ class VerseSearch {
               case None => result :+ head
             }
           else result :+ head
-        normalizeLigatures(tail, updatedResult)
+        normalizePauseMarks(tail, updatedResult)
     }
   }
 }
@@ -133,7 +133,7 @@ class VerseSearch {
 object VerseSearch {
   def apply(): VerseSearch = new VerseSearch()
 
-  private val Ligatures = Seq(
+  private val PauseMarks = Seq(
     '\u06D6'.toString, // SmallHighLigatureSad
     '\u06D7'.toString, // SmallHighLigatureQaf
     '\u06D8'.toString, // SmallHighLigatureMeem
