@@ -14,11 +14,12 @@ import arabic.model.ArabicLetterType.EndOfAyah
 import ui.model.{ TokenRange, VerseRange }
 import scalafx.Includes.*
 import javafx.scene.control.SkinBase
+import org.controlsfx.control.ToggleSwitch
 import scalafx.application.Platform
 import scalafx.collections.ObservableBuffer
 import scalafx.geometry.NodeOrientation.RightToLeft
 import scalafx.geometry.{ Insets, Pos }
-import scalafx.scene.control.{ CheckBox, ComboBox, TextArea }
+import scalafx.scene.control.{ ComboBox, TextArea }
 import scalafx.scene.layout.{ BorderPane, ColumnConstraints, GridPane }
 
 class VerseSelectionSkin private[verse_selector] (control: VerseSelectionView)
@@ -34,9 +35,9 @@ class VerseSelectionSkin private[verse_selector] (control: VerseSelectionView)
   private val tokenEndCombobox = new ComboBox[Int](Seq.empty[Int])
   tokenStartCombobox.setDisable(true)
   tokenEndCombobox.setDisable(true)
-  private val appendChapterReferenceCheckBox = new CheckBox()
+  private val appendChapterReferenceCheckBox = new ToggleSwitch()
   control.appendChapterReferenceProperty.bindBidirectional(appendChapterReferenceCheckBox.selectedProperty)
-  appendChapterReferenceCheckBox.selected = control.appendChapterReference
+  appendChapterReferenceCheckBox.setSelected(control.appendChapterReference)
   private val selectedText = new TextArea {
     font = preferences.arabicFont(30)
     editable = true
