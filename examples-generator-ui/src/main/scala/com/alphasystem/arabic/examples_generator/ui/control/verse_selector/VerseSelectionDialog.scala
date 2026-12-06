@@ -33,7 +33,8 @@ class VerseSelectionDialog extends Dialog[Option[VerseSearchResult]] {
           startTokenIndex = dialogContent.tokenRange.startTokenIndex,
           endTokenIndex = dialogContent.tokenRange.endTokenIndex,
           text = dialogContent.selectedText,
-          appendChapterReference = dialogContent.appendChapterReference
+          appendChapterReference = dialogContent.appendChapterReference,
+          scriptType = Option(dialogContent.scriptType)
         )
       )
     } else None

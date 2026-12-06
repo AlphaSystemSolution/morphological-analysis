@@ -72,6 +72,7 @@ class VerseSelectionView extends Control {
       chapters.find(_.chapterNumber == result.chapterNumber) match {
         case Some(chapterInfo) =>
           selectedChapter = chapterInfo
+          scriptType = result.scriptType.getOrElse(ScriptType.Simple)
         case None => pendingSelection = None
       }
     }
@@ -86,6 +87,7 @@ class VerseSelectionView extends Control {
     selectedText = ""
     tokenRange = null
     appendChapterReference = true
+    scriptType = ScriptType.Simple
     chapters.headOption.foreach(selectedChapter = _)
   }
 
