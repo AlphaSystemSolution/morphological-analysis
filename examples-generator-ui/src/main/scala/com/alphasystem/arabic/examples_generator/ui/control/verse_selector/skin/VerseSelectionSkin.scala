@@ -7,10 +7,11 @@ package verse_selector
 package skin
 
 import arabic.fx.ui.util.*
-import arabic.morphologicalanalysis.ui.ArabicSupportEnumComboBox
+import arabic.morphologicalanalysis.ui.{ ArabicSupportEnumComboBox, EnumComboBox }
 import arabic.model.{ ArabicLabel, ArabicWord }
 import arabic.morphologicalanalysis.ui.ListType.LABEL_ONLY
 import arabic.model.ArabicLetterType.EndOfAyah
+import com.alphasystem.arabic.utils.ScriptType
 import ui.model.{ TokenRange, VerseRange }
 import scalafx.Includes.*
 import javafx.scene.control.SkinBase
@@ -122,6 +123,10 @@ class VerseSelectionSkin private[verse_selector] (control: VerseSelectionView)
     }
 
     var row = 0
+    gridPane.add(createLabel("Script Type:"), 0, row)
+    gridPane.add(scriptTypeComboBox, 1, row)
+
+    row += 1
     gridPane.add(createLabel("Chapter:"), 0, row)
     gridPane.add(chaptersComboBox, 1, row)
 
@@ -149,6 +154,9 @@ class VerseSelectionSkin private[verse_selector] (control: VerseSelectionView)
 
     gridPane
   }
+
+  private lazy val scriptTypeComboBox = EnumComboBox(ScriptType.values)
+  scriptTypeComboBox.valueProperty().bindBidirectional(control.scriptTypeProperty)
 
   private lazy val chaptersComboBox = {
     val comboBox = ArabicSupportEnumComboBox(control.chapters.map(_.toArabicLabel).toArray, LABEL_ONLY)

@@ -9,7 +9,7 @@ import ui.model.{ TokenRange, VerseRange, VerseSearchRequest }
 import ui.service.{ GetChaptersInfoService, VerseSearchService }
 import arabic.model.{ ArabicLetterType, ArabicWord }
 import arabic.morphologicalanalysis.ui.service.NoOpRequest
-import arabic.utils.{ ChapterInfo, VerseResult }
+import arabic.utils.{ ChapterInfo, ScriptType, VerseResult }
 import examples_generator.model.VerseSearchResult
 import javafx.scene.control.{ Control, Skin }
 import scalafx.beans.property.{ BooleanProperty, ObjectProperty, ReadOnlyStringWrapper }
@@ -19,6 +19,7 @@ class VerseSelectionView extends Control {
 
   private val getChaptersInfoService = GetChaptersInfoService(this)
   private val verseSearchService = VerseSearchService(this)
+  private[verse_selector] val scriptTypeProperty = ObjectProperty[ScriptType](this, "scriptType", ScriptType.Simple)
   private[verse_selector] val chaptersProperty = ObservableBuffer[ChapterInfo]()
   private[verse_selector] val selectedChapterProperty = ObjectProperty[ChapterInfo](this, "selectedChapter")
   private[verse_selector] val verseRangeProperty = ObjectProperty[VerseRange](this, "verseRange")
@@ -29,6 +30,7 @@ class VerseSelectionView extends Control {
   private[verse_selector] var pendingSelection: Option[VerseSearchResult] = None
   private var lastVerseSearchRequest: Option[VerseSearchRequest] = None
 
+  scriptType = ScriptType.Simple
   setSkin(createDefaultSkin())
   getChaptersInfoService.executeService(NoOpRequest())
   verseRangeProperty.onChange((_, _, nv) => {
@@ -38,6 +40,9 @@ class VerseSelectionView extends Control {
       verseSearchService.executeService(request)
     }
   })
+
+  def scriptType: ScriptType = scriptTypeProperty.value
+  private[verse_selector] def scriptType_=(value: ScriptType): Unit = scriptTypeProperty.value = value
 
   def selectedChapter: ChapterInfo = selectedChapterProperty.value
   private[verse_selector] def selectedChapter_=(value: ChapterInfo): Unit = selectedChapterProperty.value = value
