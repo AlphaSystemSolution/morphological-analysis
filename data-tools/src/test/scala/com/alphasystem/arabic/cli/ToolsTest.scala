@@ -4,19 +4,12 @@ package cli
 
 import arabic.model.ArabicLetterType.*
 import arabic.morphologicalengine.conjugation.model.MorphologicalTermType.*
-import arabic.morphologicalengine.conjugation.model.NamedTemplate.{ FormICategoryAGroupUTemplate, FormIVTemplate }
-import arabic.morphologicalengine.conjugation.model.{ ConjugationInput, RootLetters }
+import arabic.morphologicalengine.conjugation.model.NamedTemplate.{FormICategoryAGroupUTemplate, FormIVTemplate}
+import arabic.morphologicalengine.conjugation.model.{ConjugationInput, RootLetters}
 import arabic.morphologicalengine.generator.model.ConjugationTemplate
 import arabic.model.ArabicWord
-import arabic.utils.VerseSearch
-import arabic.examples_generator.morphologicalchart.{
-  ConjugationRequest,
-  Conjugations,
-  PairedConjugation,
-  Settings,
-  SingleConjugation,
-  fromConjugations
-}
+import arabic.utils.{ScriptType, VerseSearch}
+import arabic.examples_generator.morphologicalchart.{ConjugationRequest, Conjugations, PairedConjugation, Settings, SingleConjugation, fromConjugations}
 import munit.FunSuite
 
 class ToolsTest extends FunSuite {
@@ -95,7 +88,7 @@ class ToolsTest extends FunSuite {
 
   test("search".ignore) {
     val verseSearch = new VerseSearch()
-    val text = verseSearch.searchVerse(48, 29, Some(1), Some(3))
+    val text = verseSearch.searchVerse(ScriptType.Uthmani, 1, 1)
     println(text)
     println("_" * 25)
     println()
