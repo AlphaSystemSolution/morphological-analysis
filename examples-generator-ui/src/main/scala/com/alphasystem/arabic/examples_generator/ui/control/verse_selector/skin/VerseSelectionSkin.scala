@@ -34,9 +34,9 @@ class VerseSelectionSkin private[verse_selector] (control: VerseSelectionView)
   private val tokenEndCombobox = new ComboBox[Int](Seq.empty[Int])
   tokenStartCombobox.setDisable(true)
   tokenEndCombobox.setDisable(true)
-  private val appendChapterRReferenceCheckBox = new CheckBox()
-  control.appendChapterReferenceProperty.bindBidirectional(appendChapterRReferenceCheckBox.selectedProperty)
-  appendChapterRReferenceCheckBox.selected = control.appendChapterReference
+  private val appendChapterReferenceCheckBox = new CheckBox()
+  control.appendChapterReferenceProperty.bindBidirectional(appendChapterReferenceCheckBox.selectedProperty)
+  appendChapterReferenceCheckBox.selected = control.appendChapterReference
   private val selectedText = new TextArea {
     font = preferences.arabicFont(30)
     editable = true
@@ -140,7 +140,7 @@ class VerseSelectionSkin private[verse_selector] (control: VerseSelectionView)
 
     row += 1
     gridPane.add(createLabel("Append chapter reference:"), 0, row)
-    gridPane.add(appendChapterRReferenceCheckBox, 1, row)
+    gridPane.add(appendChapterReferenceCheckBox, 1, row)
 
     row += 1
     gridPane.add(createLabel("Selected verse(s):"), 0, row, 1, 1)
