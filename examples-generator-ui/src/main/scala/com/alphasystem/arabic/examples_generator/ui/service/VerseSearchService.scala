@@ -8,7 +8,7 @@ import com.alphasystem.arabic.utils.ScriptType.Simple
 import ui.model.VerseSearchRequest
 import ui.control.verse_selector.VerseSelectionView
 import morphologicalanalysis.ui.service.ServiceAdapter
-import com.alphasystem.arabic.utils.{VerseResult, VerseSearch}
+import arabic.utils.{ VerseResult, VerseSearch }
 import scalafx.Includes.*
 
 class VerseSearchService(view: VerseSelectionView) extends ServiceAdapter[VerseSearchRequest, Seq[VerseResult]](view) {
