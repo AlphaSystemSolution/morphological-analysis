@@ -35,11 +35,12 @@ class VerseSelectionView extends Control {
   getChaptersInfoService.executeService(NoOpRequest())
   verseRangeProperty.onChange((_, _, nv) => {
     if Option(nv).isDefined then {
-      val request = VerseSearchRequest(selectedChapter.chapterNumber, nv.startVerseNumber, nv.endVerseNumber)
-      lastVerseSearchRequest = Some(request)
-      verseSearchService.executeService(request)
+      searchVerses(scriptType, selectedChapter.chapterNumber, nv.startVerseNumber, nv.endVerseNumber)
     }
   })
+  scriptTypeProperty.onChange((_, _, nv) =>
+    searchVerses(nv, selectedChapter.chapterNumber, verseRange.startVerseNumber, verseRange.endVerseNumber)
+  )
 
   def scriptType: ScriptType = scriptTypeProperty.value
   private[verse_selector] def scriptType_=(value: ScriptType): Unit = scriptTypeProperty.value = value
@@ -119,6 +120,13 @@ class VerseSelectionView extends Control {
     }
     verseText = text.unicode
     selectedText = text.unicode
+  }
+
+  private def searchVerses(scriptType: ScriptType, chapterNumber: Int, startVerseNumber: Int, endVerseNumber: Int)
+    : Unit = {
+    val request = VerseSearchRequest(scriptType, chapterNumber, startVerseNumber, endVerseNumber)
+    lastVerseSearchRequest = Some(request)
+    verseSearchService.executeService(request)
   }
 
   override def createDefaultSkin(): Skin[?] = skin.VerseSelectionSkin(this)

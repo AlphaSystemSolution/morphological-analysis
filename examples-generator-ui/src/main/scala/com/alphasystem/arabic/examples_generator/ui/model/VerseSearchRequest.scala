@@ -4,4 +4,6 @@ package examples_generator
 package ui
 package model
 
-case class VerseSearchRequest(chapterNumber: Int, startVerseIndex: Int, endVerseIndex: Int)
+import arabic.utils.ScriptType
+
+case class VerseSearchRequest(scriptType: ScriptType, chapterNumber: Int, startVerseIndex: Int, endVerseIndex: Int)
