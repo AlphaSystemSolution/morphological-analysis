@@ -53,6 +53,13 @@ class VerseSelectionSkin private[verse_selector] (control: VerseSelectionView)
   verseEndComboBox.valueProperty().onChange((_, _, nv) => updateStartAndEndVerseSelection(nv, verseStartComboBox))
   tokenStartCombobox.valueProperty().onChange((_, _, nv) => updateStartAndEndTokenSelection(nv, tokenEndCombobox))
   tokenEndCombobox.valueProperty().onChange((_, _, nv) => updateStartAndEndTokenSelection(nv, tokenStartCombobox))
+  Seq[javafx.scene.control.ComboBox[?]](
+    chaptersComboBox,
+    verseStartComboBox,
+    verseEndComboBox,
+    tokenStartCombobox,
+    tokenEndCombobox
+  ).foreach(_.scrollToSelectedOnShow())
 
   control.selectedTextProperty.bindBidirectional(selectedText.textProperty())
   control

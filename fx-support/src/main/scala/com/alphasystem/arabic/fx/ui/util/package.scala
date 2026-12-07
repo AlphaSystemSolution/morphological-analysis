@@ -109,4 +109,30 @@ package object util {
     def waitCursor(): Unit = changeCursor(Cursor.Wait)
     def defaultCursor(): Unit = changeCursor(Cursor.Default)
   }
+
+  extension (comboBox: javafx.scene.control.ComboBox[?]) {
+    def scrollToSelectedOnShow(): Unit =
+      comboBox
+        .showingProperty()
+        .addListener((_, _, showing) =>
+          if showing.booleanValue() then {
+            val index = comboBox.getSelectionModel.getSelectedIndex
+            if index >= 0 then
+              javafx
+                .application
+                .Platform
+                .runLater(() =>
+                  comboBox.getSkin match {
+                    case skin: javafx.scene.control.skin.ComboBoxListViewSkin[?] =>
+                      skin.getPopupContent match {
+                        case listView: javafx.scene.control.ListView[?] =>
+                          listView.scrollTo(math.max(0, index - 1))
+                        case _ => ()
+                      }
+                    case _ => ()
+                  }
+                )
+          }
+        )
+  }
 }
