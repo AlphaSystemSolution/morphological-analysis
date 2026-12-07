@@ -209,6 +209,14 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
   }
   saveHighlightButton.disableProperty().bind(control.textProperty.isEmpty)
 
+  private val clearHighlightButton = new Button {
+    text = "Clear Highlight"
+    onAction = event => {
+      resetHighlight()
+      event.consume()
+    }
+  }
+
   private val colorComboBox = new ComboBox[Color](Color.values.toSeq)
   colorComboBox.cellFactory = (_: ListView[Color]) => ColorListCell()
   colorComboBox.setButtonCell(new ColorListCell)
@@ -335,6 +343,7 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
     row += 1
     gridPane.add(createEmptyPanel(100), 0, row)
     gridPane.add(saveHighlightButton, 1, row)
+    gridPane.add(clearHighlightButton, 2, row)
 
     row += 1
     gridPane.add(createLabel("Highlights:"), 0, row)
