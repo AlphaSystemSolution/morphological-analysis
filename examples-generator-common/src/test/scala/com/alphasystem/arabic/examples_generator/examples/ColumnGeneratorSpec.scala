@@ -162,6 +162,39 @@ class ColumnGeneratorSpec extends FunSuite {
     assertEquals(obtained, "|[arabicNormal]#The quick brown fox jumps over [magenta]##the lazy dog.##{nbsp}#")
   }
 
+  test("ColumnGenerator: should replace end of ayah marker with ornamented verse number") {
+    HighLighter.disableEncoding()
+    val text = "&#1606;&#1614;&#1589;&#1614;&#1585;&#1614;&#0032;&#1757;"
+    val data = ColumnData(
+      id = id,
+      `type` = ColumnType.Arabic,
+      text = text,
+      verseSearchResult = Some(
+        VerseSearchResult(1, "الفاتحة", 3, 3, 0, 1, text, appendChapterReference = false)
+      )
+    )
+    val obtained = ColumnGenerator.buildColumn("|")(data)
+    assertEquals(obtained, "|[arabicNormal]#&#1606;&#1614;&#1589;&#1614;&#1585;&#1614;&#0032;&#8235;&#64514;&#8236;#")
+  }
+
+  test("ColumnGenerator: should replace end of ayah markers with consecutive ornamented verse numbers") {
+    HighLighter.disableEncoding()
+    val text = "&#1606;&#1614;&#1589;&#1614;&#1585;&#1614;&#0032;&#1757;&#0032;&#1601;&#1607;&#1608;&#1757;"
+    val data = ColumnData(
+      id = id,
+      `type` = ColumnType.Arabic,
+      text = text,
+      verseSearchResult = Some(
+        VerseSearchResult(1, "الفاتحة", 3, 4, 0, 2, text, appendChapterReference = false)
+      )
+    )
+    val obtained = ColumnGenerator.buildColumn("|")(data)
+    assertEquals(
+      obtained,
+      "|[arabicNormal]#&#1606;&#1614;&#1589;&#1614;&#1585;&#1614;&#0032;&#8235;&#64514;&#8236;&#0032;&#1601;&#1607;&#1608;&#8235;&#64515;&#8236;#"
+    )
+  }
+
   test("ColumnGenerator: should highlight to end of token when end location index is -1") {
     HighLighter.disableEncoding()
     val data = ColumnData(

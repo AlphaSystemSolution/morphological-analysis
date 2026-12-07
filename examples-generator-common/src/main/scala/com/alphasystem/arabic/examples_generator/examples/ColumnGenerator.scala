@@ -24,6 +24,9 @@ object ColumnGenerator {
   private val JustifyAlignStyleName = ".text-justify"
   private val MarkupEnd = "#"
 
+  // KFGQPC HAFS Uthmanic Script private-use ornamented verse numbers: U+FC00 = 1 ... U+FD1D = 286
+  private val OrnamentedVerseNumberBase = 0xfbff
+
   def buildColumn(separator: String)(columnData: ColumnData): String = {
     val text = columnData.text
     val columnPrefix = columnData.columnPrefix
@@ -104,9 +107,7 @@ object ColumnGenerator {
     finalText = maybeVerseSearchResult
       .map(r => r.startVerseNumber to r.endVerseNumber)
       .getOrElse(Seq.empty)
-      .map(vn =>
-        s"&#8235;${WordOrnateRightParenthesis.concat(ArabicWord(vn)).concat(WordOrnateLeftParenthesis).htmlCode}&#8236;"
-      )
+      .map(vn => s"&#8235;&#${OrnamentedVerseNumberBase + vn};&#8236;")
       .foldLeft(finalText) { case (text, verseNumber) =>
         text.replaceFirst(ArabicLetterType.EndOfAyah.htmlCode, verseNumber)
       }
