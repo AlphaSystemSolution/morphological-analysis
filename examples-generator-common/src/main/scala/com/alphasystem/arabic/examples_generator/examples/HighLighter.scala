@@ -3,9 +3,10 @@ package arabic
 package examples_generator
 package examples
 
-import examples_generator.model.{ HighlightRange, TokenHighLight }
+import examples_generator.model.{ Color, HighlightRange, TokenHighLight }
 
 import scala.annotation.tailrec
+import scala.util.Try
 
 object HighLighter {
 
@@ -20,6 +21,17 @@ object HighLighter {
   def processHighlights(text: String, highlights: List[HighlightRange]): String = {
     val tokenInfos = text.split(Space).zipWithIndex.map { case (token, index) => TokenInfo(index, token) }.toSeq
     processHighlights(text, "", highlights.reverse, tokenInfos).trim
+  }
+
+  def highlightOffsets(text: String, highlights: Seq[HighlightRange]): Seq[(Int, Int, Option[Color])] = {
+    val tokenInfos = text.split(Space).zipWithIndex.map { case (token, index) => TokenInfo(index, token) }.toSeq
+    highlights.flatMap { highlight =>
+      Try {
+        val start = tokenOffset(highlight.tokenStart, tokenInfos)
+        val end = tokenOffset(highlight.tokenEnd, tokenInfos, endOffset = true)
+        (math.max(start, 0), math.min(end, text.length), highlight.color)
+      }.toOption.filter((start, end, _) => start < end)
+    }
   }
 
   @tailrec
