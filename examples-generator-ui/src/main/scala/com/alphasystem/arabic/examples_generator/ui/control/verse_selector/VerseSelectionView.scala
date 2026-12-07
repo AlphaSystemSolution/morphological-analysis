@@ -34,13 +34,14 @@ class VerseSelectionView extends Control {
   setSkin(createDefaultSkin())
   getChaptersInfoService.executeService(NoOpRequest())
   verseRangeProperty.onChange((_, _, nv) => {
-    if Option(nv).isDefined then {
+    if Option(nv).isDefined && Option(selectedChapter).isDefined then {
       searchVerses(scriptType, selectedChapter.chapterNumber, nv.startVerseNumber, nv.endVerseNumber)
     }
   })
-  scriptTypeProperty.onChange((_, _, nv) =>
-    searchVerses(nv, selectedChapter.chapterNumber, verseRange.startVerseNumber, verseRange.endVerseNumber)
-  )
+  scriptTypeProperty.onChange((_, _, nv) => {
+    if Option(nv).isDefined && Option(selectedChapter).isDefined && Option(verseRange).isDefined then
+      searchVerses(nv, selectedChapter.chapterNumber, verseRange.startVerseNumber, verseRange.endVerseNumber)
+  })
 
   def scriptType: ScriptType = scriptTypeProperty.value
   private[verse_selector] def scriptType_=(value: ScriptType): Unit = scriptTypeProperty.value = value
@@ -107,7 +108,7 @@ class VerseSelectionView extends Control {
   }
 
   def updateSelectedText(selectedVerses: Seq[VerseResult]): Unit = {
-    val matchesLatestRequest = lastVerseSearchRequest.exists { request =>
+    val matchesLatestRequest = Option(selectedChapter).isDefined && lastVerseSearchRequest.exists { request =>
       selectedVerses.nonEmpty &&
       selectedChapter.chapterNumber == request.chapterNumber &&
       selectedVerses.head.verseNumber == request.startVerseIndex &&
