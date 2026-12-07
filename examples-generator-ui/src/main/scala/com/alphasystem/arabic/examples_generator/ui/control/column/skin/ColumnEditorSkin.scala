@@ -22,13 +22,11 @@ import javafx.scene.control.SkinBase
 import org.controlsfx.control.ToggleSwitch
 import scalafx.collections.ObservableBuffer
 import scalafx.Includes.*
-import scalafx.application.{ JFXApp3, Platform }
+import scalafx.application.Platform
 import scalafx.geometry.NodeOrientation.{ LeftToRight, RightToLeft }
 import scalafx.geometry.{ Orientation, Pos }
-import scalafx.scene.control.Alert.AlertType.Warning
 import scalafx.scene.control.SelectionMode.Single
 import scalafx.scene.control.{
-  Alert,
   Button,
   ComboBox,
   ListView,
@@ -346,26 +344,6 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
     val tokenStartIndex = tokenStartComboBox.getSelectionModel.getSelectedIndex
     val endIndex = tokenEndComboBox.getSelectionModel.getSelectedIndex
     val tokenEndIndex = if endIndex <= 0 then -1 else endIndex
-
-    if tokenStartIndex <= 0 then {
-      new Alert(Warning) {
-        initOwner(JFXApp3.Stage)
-        title = "Error!"
-        headerText = "Invalid token start index"
-        contentText = "Token start index must be a positive integer."
-      }.showAndWait()
-      return
-    }
-
-    if tokenEndIndex > -1 && tokenStartIndex > tokenEndIndex then {
-      new Alert(Warning) {
-        initOwner(JFXApp3.Stage)
-        title = "Error!"
-        headerText = "Invalid token start index"
-        contentText = "Token start index must be equal or less than token end index."
-      }.showAndWait()
-      return
-    }
 
     val locationStartIndex = Try(locationStartTextField.text.value.toInt).getOrElse(0)
     val locationEndIndex = Try(locationEndTextField.text.value.toInt).getOrElse(-1)
