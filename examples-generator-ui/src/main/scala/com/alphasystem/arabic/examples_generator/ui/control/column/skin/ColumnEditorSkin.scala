@@ -19,34 +19,36 @@ import examples_generator.model.{
   VerticalAlignment
 }
 import arabic.fx.ui.util.*
-import javafx.geometry.NodeOrientation
 import javafx.scene.control.SkinBase
-import jfx.incubator.scene.control.richtext.RichTextArea
-import jfx.incubator.scene.control.richtext.model.{ ContentChange, RichTextModel, StyleAttributeMap }
 import javafx.scene.paint.{ Color => FxColor }
+import javafx.scene.text.{ Font, Text => JfxText }
 import org.controlsfx.control.ToggleSwitch
 import scalafx.beans.property.StringProperty
 import scalafx.collections.ObservableBuffer
 import scalafx.Includes.*
 import scalafx.application.Platform
-import scalafx.geometry.NodeOrientation.RightToLeft
-import scalafx.geometry.{ Orientation, Pos }
+import scalafx.geometry.NodeOrientation.{ LeftToRight, RightToLeft }
+import scalafx.geometry.{ Insets, Orientation, Pos }
 import scalafx.scene.control.SelectionMode.Single
 import scalafx.scene.control.{
   Accordion,
   Button,
   ComboBox,
+  Label,
   ListView,
   ScrollPane,
   RadioButton,
   Separator,
+  TextArea,
   TextField,
   ToggleGroup
 }
 import javafx.scene.layout.Region
+import scalafx.scene.text.TextFlow
 import scalafx.scene.layout.{ BorderPane, GridPane, Priority, VBox }
 
 import java.util.UUID
+import scala.jdk.CollectionConverters.*
 import scala.util.Try
 
 class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[ColumnEditorView](control) {
@@ -55,58 +57,68 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
   private val columnTypeComboBox = new ComboBox[ColumnType](ColumnType.values.toSeq)
   control.columnTypeProperty.bindBidirectional(columnTypeComboBox.valueProperty())
 
-  private val textModel = new RichTextModel()
-  private val textArea = new RichTextArea(textModel)
-  textArea.setEditable(false)
-  textArea.setWrapText(true)
-  textArea.setPrefSize(600, 120)
-  textArea.setMinHeight(120)
+  private val textArea = new TextArea {
+    prefRowCount = 6
+    prefColumnCount = 30
+    editable = false
+    wrapText = true
+  }
+  control.textProperty.bindBidirectional(textArea.textProperty())
+  private val textValue = textArea.text
 
-  private val textValue = new StringProperty("")
-  control.textProperty.bindBidirectional(textValue)
-  private var rendering = false
-  private def getAreaText = (0 until textModel.size()).map(textModel.getPlainText).mkString("\n")
-  textModel.addListener((_: ContentChange) => {
-    if !rendering then {
-      val text = getAreaText
-      if text != textValue.value then textValue.value = text
-    }
-  })
+  private val DefaultHighlightBackground = "#FFFF00"
+  private val previewFlow = new TextFlow() {
+    padding = Insets(5)
+    styleClass = ObservableBuffer("border")
+  }
+  private val previewScrollPane = new ScrollPane {
+    content = previewFlow
+    fitToWidth = true
+    prefViewportHeight = 160
+    minHeight = 160
+  }
+  previewFlow.prefWidthProperty().bind(previewScrollPane.widthProperty().subtract(20))
+  private var previewFont: Font = preferences.arabicFont
 
-  private val DefaultHighlightBackground = FxColor.YELLOW
-  private def renderText(): Unit = {
+  private def renderPreview(): Unit = {
     val text = Option(textValue.value).getOrElse("")
     val offsets = HighLighter.highlightOffsets(text, control.highlightsProperty.toList)
     val styles = Array.fill[Option[Option[Color]]](text.length)(None)
     offsets.foreach((start, end, color) => (start until end).foreach(i => styles(i) = Some(color)))
-    rendering = true
-    try {
-      textArea.clear()
-      var i = 0
-      while i < text.length do {
-        val style = styles(i)
-        val end = (i until text.length).find(j => styles(j) != style).getOrElse(text.length)
-        val chunk = text.substring(i, end)
-        style match {
-          case None        => textArea.appendText(chunk)
-          case Some(color) =>
-            val builder = StyleAttributeMap.builder()
-            color.filter(_ != Color.Default) match {
-              case Some(c) => builder.setTextColor(FxColor.web(c.value))
-              case None    => builder.setBackground(DefaultHighlightBackground)
-            }
-            textArea.appendText(chunk, builder.build())
-        }
-        i = end
+    val nodes = scala.collection.mutable.ListBuffer.empty[javafx.scene.Node]
+    var i = 0
+    while i < text.length do {
+      val style = styles(i)
+      val end = (i until text.length).find(j => styles(j) != style).getOrElse(text.length)
+      val chunk = text.substring(i, end)
+      style match {
+        case None        => nodes += createPreviewText(chunk, None)
+        case Some(color) =>
+          color.filter(_ != Color.Default) match {
+            case Some(c) => nodes += createPreviewText(chunk, Some(c.value))
+            case None    =>
+              chunk.split("(?<=\\s)|(?=\\s)").filter(_.nonEmpty).foreach { part =>
+                val label = new Label(part)
+                label.setFont(previewFont)
+                label.setPadding(javafx.geometry.Insets.EMPTY)
+                label.setStyle(s"-fx-background-color: $DefaultHighlightBackground;")
+                nodes += label
+              }
+          }
       }
-    } finally rendering = false
+      i = end
+    }
+    previewFlow.getChildren.setAll(nodes.asJava)
   }
-  textValue.onChange((_, _, nv) => {
-    if Option(nv).getOrElse("") != getAreaText then renderText()
-  })
-  control.highlightsProperty.onChange((_, _) => renderText())
-  private def setAreaFont(font: javafx.scene.text.Font): Unit =
-    textArea.setStyle(s"-fx-font-family: '${font.getFamily}'; -fx-font-size: ${font.getSize}px;")
+
+  private def createPreviewText(chunk: String, fill: Option[String]) = {
+    val t = new JfxText(chunk)
+    t.setFont(previewFont)
+    fill.foreach(f => t.setFill(FxColor.web(f)))
+    t
+  }
+  textValue.onChange((_, _, _) => renderPreview())
+  control.highlightsProperty.onChange((_, _) => renderPreview())
 
   private val group = new ToggleGroup()
 
@@ -154,12 +166,17 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
     .onChange((_, _, nv) => {
       nv match {
         case ColumnType.Translation | ColumnType.Other =>
-          textArea.setNodeOrientation(NodeOrientation.LEFT_TO_RIGHT)
-          setAreaFont(preferences.englishFont(20))
+          textArea.nodeOrientation = LeftToRight
+          previewFlow.nodeOrientation = LeftToRight
+          textArea.font = preferences.englishFont(20)
+          previewFont = preferences.englishFont(20)
         case _ =>
-          textArea.setNodeOrientation(NodeOrientation.RIGHT_TO_LEFT)
-          setAreaFont(preferences.arabicFont)
+          textArea.nodeOrientation = RightToLeft
+          previewFlow.nodeOrientation = RightToLeft
+          textArea.font = preferences.arabicFont
+          previewFont = preferences.arabicFont
       }
+      renderPreview()
     })
 
   private val colSpanTextField = createPositiveIntegerTextField
@@ -304,8 +321,25 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
       padding = DefaultInsets
     }
 
+    gridPane
+      .getColumnConstraints
+      .addAll(
+        Seq
+          .fill(2)(new javafx.scene.layout.ColumnConstraints() {
+            setPercentWidth(50)
+            setHgrow(javafx.scene.layout.Priority.ALWAYS)
+          })
+          .asJava
+      )
     gridPane.add(createLabel("Text:"), 0, 0)
-    gridPane.add(textArea, 1, 0, 3, 1)
+    gridPane.add(createLabel("Preview:"), 1, 0)
+    gridPane.add(textArea, 0, 1)
+    gridPane.add(previewScrollPane, 1, 1)
+    textArea.prefWidth = 500
+    previewScrollPane.prefWidth = 500
+    textArea.maxWidth = Double.MaxValue
+    textArea.prefHeight = 160
+    textArea.minHeight = 160
     gridPane.setMinHeight(Region.USE_PREF_SIZE)
     gridPane
   }
