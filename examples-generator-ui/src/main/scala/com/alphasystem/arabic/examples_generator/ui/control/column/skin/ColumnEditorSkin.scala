@@ -221,8 +221,10 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
       }
     })
 
-  private val locationStartTextField = createPositiveIntegerTextField
-  private val locationEndTextField = createIntegerTextField
+  private val locationStartComboBox = new ComboBox[String](Seq(s" $EmDash "))
+  private val locationEndComboBox = new ComboBox[String](Seq(s" $EmDash "))
+  locationStartComboBox.getSelectionModel.selectFirst()
+  locationEndComboBox.getSelectionModel.selectFirst()
 
   private val tokenStartComboBox = new ComboBox[String](Seq(s" $EmDash "))
   private val tokenStartText = new TextField() {
@@ -243,6 +245,8 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
       val tokensLength = if Option(nv).isEmpty || nv.trim.isBlank then 0 else nv.split(" ").length
       tokenStartComboBox.items = createComboBoxItem(tokensLength)
       tokenEndComboBox.items = createComboBoxItem(tokensLength)
+      refreshStartLocations()
+      refreshEndLocations()
     })
   tokenStartComboBox
     .getSelectionModel
@@ -253,6 +257,7 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
         tokenStartText.text = getSelectedTokenText(selectedIndex, false)
         tokenEndComboBox.getSelectionModel.select(selectedIndex)
       }
+      refreshStartLocations()
     })
   tokenEndComboBox
     .valueProperty()
@@ -269,6 +274,54 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
       if startTokenIndex == 0 then tokenEndComboBox.getSelectionModel.select(0)
       else if endTokenIndex > 0 && endTokenIndex < startTokenIndex then
         tokenEndComboBox.getSelectionModel.select(startTokenIndex)
+      refreshEndLocations()
+    })
+
+  private def tokenCount = Option(textValue.value).filter(!_.isBlank).map(_.split(" ").length).getOrElse(0)
+
+  private def locationLength(tokenIndex: Int, endToken: Boolean) =
+    if tokenCount == 0 || (tokenIndex <= 0 && !endToken) then 0 else getSelectedTokenText(tokenIndex, endToken).length
+
+  private def sameToken = {
+    val startIndex = tokenStartComboBox.getSelectionModel.getSelectedIndex
+    val endIndex = tokenEndComboBox.getSelectionModel.getSelectedIndex
+    startIndex > 0 && (endIndex == startIndex || (endIndex <= 0 && startIndex == tokenCount))
+  }
+
+  private def refreshStartLocations(): Unit = {
+    locationStartComboBox.items = createComboBoxItem(
+      locationLength(tokenStartComboBox.getSelectionModel.getSelectedIndex, false)
+    )
+    locationStartComboBox.getSelectionModel.selectFirst()
+  }
+
+  private def refreshEndLocations(): Unit = {
+    locationEndComboBox.items = createComboBoxItem(
+      locationLength(tokenEndComboBox.getSelectionModel.getSelectedIndex, true)
+    )
+    locationEndComboBox.getSelectionModel.selectFirst()
+  }
+
+  private def selectLocation(comboBox: ComboBox[String], index: Int): Unit =
+    comboBox.getSelectionModel.select(if index > 0 && index < comboBox.items.value.size then index else 0)
+
+  locationStartComboBox
+    .getSelectionModel
+    .selectedIndexProperty()
+    .onChange((_, _, nv) => {
+      val startLocation = nv.intValue()
+      val endLocation = locationEndComboBox.getSelectionModel.getSelectedIndex
+      if sameToken && startLocation > 0 && endLocation > 0 && endLocation < startLocation then
+        locationEndComboBox.getSelectionModel.select(startLocation)
+    })
+  locationEndComboBox
+    .getSelectionModel
+    .selectedIndexProperty()
+    .onChange((_, _, nv) => {
+      val endLocation = nv.intValue()
+      val startLocation = locationStartComboBox.getSelectionModel.getSelectedIndex
+      if sameToken && startLocation > 0 && endLocation > 0 && endLocation < startLocation then
+        locationEndComboBox.getSelectionModel.select(startLocation)
     })
 
   private def createComboBoxItem(tokensLength: Int) = {
@@ -321,8 +374,8 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
         tokenStartComboBox.getSelectionModel.select(nv.tokenStart.index)
         val index = nv.tokenEnd.index
         tokenEndComboBox.getSelectionModel.select(if index <= 0 then 0 else index)
-        locationStartTextField.text = nv.tokenStart.locationIndex.map(_.toString).getOrElse("")
-        locationEndTextField.text = nv.tokenEnd.locationIndex.map(_.toString).getOrElse("")
+        selectLocation(locationStartComboBox, nv.tokenStart.locationIndex.getOrElse(0))
+        selectLocation(locationEndComboBox, nv.tokenEnd.locationIndex.getOrElse(0))
         colorComboBox.value = nv.color.getOrElse(Color.Default)
       }
     })
@@ -421,9 +474,9 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
 
     row += 1
     gridPane.add(createLabel("Location Start Index:"), 0, row)
-    gridPane.add(locationStartTextField, 1, row)
+    gridPane.add(locationStartComboBox, 1, row)
     gridPane.add(createLabel("Location End Index:"), 2, row)
-    gridPane.add(locationEndTextField, 3, row)
+    gridPane.add(locationEndComboBox, 3, row)
 
     row += 1
     gridPane.add(createLabel("Highlight Color:"), 0, row)
@@ -478,8 +531,11 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
     val endIndex = tokenEndComboBox.getSelectionModel.getSelectedIndex
     val tokenEndIndex = if endIndex <= 0 then -1 else endIndex
 
-    val locationStartIndex = Try(locationStartTextField.text.value.toInt).getOrElse(0)
-    val locationEndIndex = Try(locationEndTextField.text.value.toInt).getOrElse(-1)
+    val locationStartIndex = math.max(locationStartComboBox.getSelectionModel.getSelectedIndex, 0)
+    val locationEndIndex = math.max(locationEndComboBox.getSelectionModel.getSelectedIndex, 0) match {
+      case 0 => -1
+      case i => i
+    }
 
     val tokenStart = TokenHighLight(
       index = tokenStartIndex,
@@ -526,8 +582,8 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
     highlightsList.getSelectionModel.clearSelection()
     tokenStartComboBox.getSelectionModel.selectFirst()
     tokenEndComboBox.getSelectionModel.selectFirst()
-    locationStartTextField.text = ""
-    locationEndTextField.text = ""
+    locationStartComboBox.getSelectionModel.selectFirst()
+    locationEndComboBox.getSelectionModel.selectFirst()
     tokenStartText.text = ""
     tokenEndText.text = ""
     colorComboBox.getSelectionModel.selectFirst()
