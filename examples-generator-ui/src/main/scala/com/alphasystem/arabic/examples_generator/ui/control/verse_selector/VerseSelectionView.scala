@@ -69,6 +69,7 @@ class VerseSelectionView extends Control {
 
   def setInitialSelection(result: VerseSearchResult): Unit = {
     pendingSelection = Some(result)
+    appendChapterReference = result.appendChapterReference
     if chapters.nonEmpty then {
       chapters.find(_.chapterNumber == result.chapterNumber) match {
         case Some(chapterInfo) =>
