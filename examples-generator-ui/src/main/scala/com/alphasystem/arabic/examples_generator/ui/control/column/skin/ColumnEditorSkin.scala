@@ -23,7 +23,6 @@ import org.controlsfx.control.ToggleSwitch
 import scalafx.collections.ObservableBuffer
 import scalafx.Includes.*
 import scalafx.application.{ JFXApp3, Platform }
-import scalafx.beans.binding.{ Bindings, BooleanBinding }
 import scalafx.geometry.NodeOrientation.{ LeftToRight, RightToLeft }
 import scalafx.geometry.{ Orientation, Pos }
 import scalafx.scene.control.Alert.AlertType.Warning
@@ -139,10 +138,31 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
       }
     })
 
-  private val tokenStartTextField = createPositiveIntegerTextField
   private val locationStartTextField = createPositiveIntegerTextField
-  private val tokenEndTextField = createIntegerTextField
   private val locationEndTextField = createIntegerTextField
+
+  private val tokenStartComboBox = new ComboBox[String](Seq(s" $EmDash "))
+  private val tokenEndComboBox = new ComboBox[String](Seq(s" $EmDash "))
+  textArea
+    .textProperty()
+    .onChange((_, _, nv) => {
+      val tokensLength = if Option(nv).isEmpty || nv.trim.isBlank then 0 else nv.split(" ").length
+      tokenStartComboBox.items = createComboBoxItem(tokensLength)
+      tokenEndComboBox.items = createComboBoxItem(tokensLength)
+    })
+  tokenEndComboBox
+    .getSelectionModel
+    .selectedIndexProperty()
+    .onChange((_, _, nv) => {
+      val endTokenIndex = nv.intValue()
+      val startTokenIndex = tokenStartComboBox.getSelectionModel.getSelectedIndex
+      if startTokenIndex == 0 || endTokenIndex < startTokenIndex then tokenEndComboBox.getSelectionModel.select(0)
+    })
+
+  private def createComboBoxItem(tokensLength: Int) = {
+    val items = s" $EmDash " +: (1 to tokensLength).map(_.toString)
+    new ObservableBuffer[String]().addAll(items)
+  }
 
   private val saveHighlightButton = new Button {
     text = "Save Highlight"
@@ -152,11 +172,7 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
       event.consume()
     }
   }
-  saveHighlightButton
-    .disableProperty()
-    .bind(
-      control.textProperty.isEmpty.or(textFieldBinding(tokenStartTextField)).or(textFieldBinding(tokenEndTextField))
-    )
+  saveHighlightButton.disableProperty().bind(control.textProperty.isEmpty)
 
   private val colorComboBox = new ComboBox[Color](Color.values.toSeq)
   colorComboBox.cellFactory = (_: ListView[Color]) => ColorListCell()
@@ -174,8 +190,9 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
     .onChange((_, _, nv) => {
       if Option(nv).isDefined then {
         highlightId = nv.id
-        tokenStartTextField.text = nv.tokenStart.index.toString
-        tokenEndTextField.text = nv.tokenEnd.index.toString
+        tokenStartComboBox.getSelectionModel.select(nv.tokenStart.index)
+        val index = nv.tokenEnd.index
+        tokenEndComboBox.getSelectionModel.select(if index <= 0 then 0 else index)
         locationStartTextField.text = nv.tokenStart.locationIndex.map(_.toString).getOrElse("")
         locationEndTextField.text = nv.tokenEnd.locationIndex.map(_.toString).getOrElse("")
         colorComboBox.value = nv.color.getOrElse(Color.Default)
@@ -247,13 +264,13 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
 
     row += 1
     gridPane.add(createLabel("Token Start Index:"), 0, row)
-    gridPane.add(tokenStartTextField, 1, row)
+    gridPane.add(tokenStartComboBox, 1, row)
     gridPane.add(createLabel("Location Start Index:"), 2, row)
     gridPane.add(locationStartTextField, 3, row)
 
     row += 1
     gridPane.add(createLabel("Token End Index:"), 0, row)
-    gridPane.add(tokenEndTextField, 1, row)
+    gridPane.add(tokenEndComboBox, 1, row)
     gridPane.add(createLabel("Location End Index:"), 2, row)
     gridPane.add(locationEndTextField, 3, row)
 
@@ -283,18 +300,10 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
 
   getChildren.addAll(mainPane)
 
-  private def textFieldBinding(textField: TextField) =
-    Bindings.createBooleanBinding(
-      () => {
-        val value = textField.text.value
-        Option(value).isEmpty || value.isBlank
-      },
-      textField.textProperty()
-    )
-
   private def saveHighlight(): Unit = {
-    val tokenStartIndex = Try(tokenStartTextField.text.value.toInt).getOrElse(0)
-    val tokenEndIndex = Try(tokenEndTextField.text.value.toInt).getOrElse(-1)
+    val tokenStartIndex = tokenStartComboBox.getSelectionModel.getSelectedIndex
+    val endIndex = tokenEndComboBox.getSelectionModel.getSelectedIndex
+    val tokenEndIndex = if endIndex <= 0 then -1 else endIndex
 
     if tokenStartIndex <= 0 then {
       new Alert(Warning) {
@@ -361,8 +370,8 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
 
   private def resetHighlight(): Unit = {
     highlightId = UUID.randomUUID()
-    tokenStartTextField.text = ""
-    tokenEndTextField.text = ""
+    tokenStartComboBox.getSelectionModel.selectFirst()
+    tokenEndComboBox.getSelectionModel.selectFirst()
     locationStartTextField.text = ""
     locationEndTextField.text = ""
     colorComboBox.getSelectionModel.selectFirst()
