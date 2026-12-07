@@ -427,6 +427,7 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
 
   private def resetHighlight(): Unit = {
     highlightId = UUID.randomUUID()
+    highlightsList.getSelectionModel.clearSelection()
     tokenStartComboBox.getSelectionModel.selectFirst()
     tokenEndComboBox.getSelectionModel.selectFirst()
     locationStartTextField.text = ""
