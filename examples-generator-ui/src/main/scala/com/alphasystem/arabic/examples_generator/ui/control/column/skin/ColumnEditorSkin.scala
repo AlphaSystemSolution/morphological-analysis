@@ -7,6 +7,7 @@ package column
 package skin
 
 import control.verse_selector.VerseSelectionDialog
+import examples_generator.examples.HighLighter
 import examples_generator.model.{
   Color,
   ColumnFormat,
@@ -18,12 +19,17 @@ import examples_generator.model.{
   VerticalAlignment
 }
 import arabic.fx.ui.util.*
+import javafx.geometry.NodeOrientation
 import javafx.scene.control.SkinBase
+import jfx.incubator.scene.control.richtext.RichTextArea
+import jfx.incubator.scene.control.richtext.model.{ ContentChange, RichTextModel, StyleAttributeMap }
+import javafx.scene.paint.{ Color => FxColor }
 import org.controlsfx.control.ToggleSwitch
+import scalafx.beans.property.StringProperty
 import scalafx.collections.ObservableBuffer
 import scalafx.Includes.*
 import scalafx.application.Platform
-import scalafx.geometry.NodeOrientation.{ LeftToRight, RightToLeft }
+import scalafx.geometry.NodeOrientation.RightToLeft
 import scalafx.geometry.{ Orientation, Pos }
 import scalafx.scene.control.SelectionMode.Single
 import scalafx.scene.control.{
@@ -33,7 +39,6 @@ import scalafx.scene.control.{
   ListView,
   RadioButton,
   Separator,
-  TextArea,
   TextField,
   ToggleGroup
 }
@@ -48,13 +53,57 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
   private val columnTypeComboBox = new ComboBox[ColumnType](ColumnType.values.toSeq)
   control.columnTypeProperty.bindBidirectional(columnTypeComboBox.valueProperty())
 
-  private val textArea = new TextArea {
-    prefRowCount = 5
-    prefColumnCount = 15
-    editable = false
-    wrapText = true
+  private val textModel = new RichTextModel()
+  private val textArea = new RichTextArea(textModel)
+  textArea.setEditable(false)
+  textArea.setWrapText(true)
+  textArea.setPrefSize(600, 120)
+
+  private val textValue = new StringProperty("")
+  control.textProperty.bindBidirectional(textValue)
+  private var rendering = false
+  private def getAreaText = (0 until textModel.size()).map(textModel.getPlainText).mkString("\n")
+  textModel.addListener((_: ContentChange) => {
+    if !rendering then {
+      val text = getAreaText
+      if text != textValue.value then textValue.value = text
+    }
+  })
+
+  private val DefaultHighlightBackground = FxColor.YELLOW
+  private def renderText(): Unit = {
+    val text = Option(textValue.value).getOrElse("")
+    val offsets = HighLighter.highlightOffsets(text, control.highlightsProperty.toList)
+    val styles = Array.fill[Option[Option[Color]]](text.length)(None)
+    offsets.foreach((start, end, color) => (start until end).foreach(i => styles(i) = Some(color)))
+    rendering = true
+    try {
+      textArea.clear()
+      var i = 0
+      while i < text.length do {
+        val style = styles(i)
+        val end = (i until text.length).find(j => styles(j) != style).getOrElse(text.length)
+        val chunk = text.substring(i, end)
+        style match {
+          case None        => textArea.appendText(chunk)
+          case Some(color) =>
+            val builder = StyleAttributeMap.builder()
+            color.filter(_ != Color.Default) match {
+              case Some(c) => builder.setTextColor(FxColor.web(c.value))
+              case None    => builder.setBackground(DefaultHighlightBackground)
+            }
+            textArea.appendText(chunk, builder.build())
+        }
+        i = end
+      }
+    } finally rendering = false
   }
-  control.textProperty.bindBidirectional(textArea.textProperty())
+  textValue.onChange((_, _, nv) => {
+    if Option(nv).getOrElse("") != getAreaText then renderText()
+  })
+  control.highlightsProperty.onChange((_, _) => renderText())
+  private def setAreaFont(font: javafx.scene.text.Font): Unit =
+    textArea.setStyle(s"-fx-font-family: '${font.getFamily}'; -fx-font-size: ${font.getSize}px;")
 
   private val group = new ToggleGroup()
 
@@ -65,7 +114,7 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
   rawTextRadioButton
     .selectedProperty()
     .onChange((_, _, nv) => {
-      textArea.text = ""
+      textValue.value = ""
       if nv then Platform.runLater(() => textArea.requestFocus())
     })
 
@@ -89,7 +138,7 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
     .selectedProperty()
     .onChange((_, _, nv) => {
       selectVerseButton.disable = !nv
-      textArea.text = ""
+      textValue.value = ""
     })
   control
     .verseSearchResultProperty
@@ -102,11 +151,11 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
     .onChange((_, _, nv) => {
       nv match {
         case ColumnType.Translation | ColumnType.Other =>
-          textArea.nodeOrientation = LeftToRight
-          textArea.font = preferences.englishFont(20)
+          textArea.setNodeOrientation(NodeOrientation.LEFT_TO_RIGHT)
+          setAreaFont(preferences.englishFont(20))
         case _ =>
-          textArea.nodeOrientation = RightToLeft
-          textArea.font = preferences.arabicFont
+          textArea.setNodeOrientation(NodeOrientation.RIGHT_TO_LEFT)
+          setAreaFont(preferences.arabicFont)
       }
     })
 
@@ -154,8 +203,7 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
     editable = false
     nodeOrientation = RightToLeft
   }
-  textArea
-    .textProperty()
+  textValue
     .onChange((_, _, nv) => {
       val tokensLength = if Option(nv).isEmpty || nv.trim.isBlank then 0 else nv.split(" ").length
       tokenStartComboBox.items = createComboBoxItem(tokensLength)
@@ -194,7 +242,7 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
   }
 
   private def getSelectedTokenText(index: Int, endToken: Boolean) = {
-    val tokens = textArea.text.value.split(" ")
+    val tokens = textValue.value.split(" ")
     val i = if index <= 0 && endToken then tokens.length - 1 else if index <= 0 && !endToken then 0 else index - 1
     tokens(i)
   }
@@ -415,7 +463,7 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
 
   def reset(): Unit = {
     columnTypeComboBox.getSelectionModel.selectFirst()
-    textArea.text = ""
+    textValue.value = ""
     rawTextRadioButton.selected = true
     colSpanTextField.text = "1"
     rowSpanTextField.text = "1"
