@@ -50,7 +50,7 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
   control.columnTypeProperty.bindBidirectional(columnTypeComboBox.valueProperty())
 
   private val textArea = new TextArea {
-    prefRowCount = 5
+    prefRowCount = 2
     prefColumnCount = 10
     editable = false
     wrapText = true
@@ -142,7 +142,19 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
   private val locationEndTextField = createIntegerTextField
 
   private val tokenStartComboBox = new ComboBox[String](Seq(s" $EmDash "))
+  private val tokenStartText = new TextField() {
+    text = getSelectedTokenText(tokenStartComboBox.getSelectionModel.getSelectedIndex, false)
+    font = preferences.arabicFont(20)
+    editable = false
+    nodeOrientation = RightToLeft
+  }
   private val tokenEndComboBox = new ComboBox[String](Seq(s" $EmDash "))
+  private val tokenEndText = new TextField() {
+    text = getSelectedTokenText(tokenEndComboBox.getSelectionModel.getSelectedIndex, true)
+    font = preferences.arabicFont(20)
+    editable = false
+    nodeOrientation = RightToLeft
+  }
   textArea
     .textProperty()
     .onChange((_, _, nv) => {
@@ -150,6 +162,18 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
       tokenStartComboBox.items = createComboBoxItem(tokensLength)
       tokenEndComboBox.items = createComboBoxItem(tokensLength)
     })
+  tokenStartComboBox
+    .valueProperty()
+    .onChange((_, _, nv) => {
+      val selectedIndex = Try(nv.toInt).toOption.getOrElse(0)
+      if selectedIndex > 0 then tokenStartText.text = getSelectedTokenText(selectedIndex, false)
+    })
+  tokenEndComboBox
+    .valueProperty()
+    .onChange((_, _, nv) => {
+      tokenEndText.text = getSelectedTokenText(Try(nv.toInt).toOption.getOrElse(0), true)
+    })
+
   tokenEndComboBox
     .getSelectionModel
     .selectedIndexProperty()
@@ -162,6 +186,12 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
   private def createComboBoxItem(tokensLength: Int) = {
     val items = s" $EmDash " +: (1 to tokensLength).map(_.toString)
     new ObservableBuffer[String]().addAll(items)
+  }
+
+  private def getSelectedTokenText(index: Int, endToken: Boolean) = {
+    val tokens = textArea.text.value.split(" ")
+    val i = if index <= 0 && endToken then tokens.length - 1 else if index <= 0 && !endToken then 0 else index - 1
+    tokens(i)
   }
 
   private val saveHighlightButton = new Button {
@@ -265,12 +295,18 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
     row += 1
     gridPane.add(createLabel("Token Start Index:"), 0, row)
     gridPane.add(tokenStartComboBox, 1, row)
-    gridPane.add(createLabel("Location Start Index:"), 2, row)
-    gridPane.add(locationStartTextField, 3, row)
+    gridPane.add(createLabel("Token Start Text:"), 2, row)
+    gridPane.add(tokenStartText, 3, row)
 
     row += 1
     gridPane.add(createLabel("Token End Index:"), 0, row)
     gridPane.add(tokenEndComboBox, 1, row)
+    gridPane.add(createLabel("Token End Text:"), 2, row)
+    gridPane.add(tokenEndText, 3, row)
+
+    row += 1
+    gridPane.add(createLabel("Location Start Index:"), 0, row)
+    gridPane.add(locationStartTextField, 1, row)
     gridPane.add(createLabel("Location End Index:"), 2, row)
     gridPane.add(locationEndTextField, 3, row)
 
