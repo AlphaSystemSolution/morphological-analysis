@@ -166,7 +166,11 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
     .valueProperty()
     .onChange((_, _, nv) => {
       val selectedIndex = Try(nv.toInt).toOption.getOrElse(0)
-      if selectedIndex > 0 then tokenStartText.text = getSelectedTokenText(selectedIndex, false)
+      if selectedIndex > 0 then {
+        tokenStartText.text = getSelectedTokenText(selectedIndex, false)
+        val secondLast = tokenEndComboBox.items.value.size - 2
+        if secondLast >= 1 then tokenEndComboBox.getSelectionModel.select(secondLast)
+      }
     })
   tokenEndComboBox
     .valueProperty()
@@ -180,7 +184,11 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
     .onChange((_, _, nv) => {
       val endTokenIndex = nv.intValue()
       val startTokenIndex = tokenStartComboBox.getSelectionModel.getSelectedIndex
-      if startTokenIndex == 0 || endTokenIndex < startTokenIndex then tokenEndComboBox.getSelectionModel.select(0)
+      if startTokenIndex == 0 then tokenEndComboBox.getSelectionModel.select(0)
+      else if endTokenIndex > 0 && endTokenIndex < startTokenIndex then {
+        val secondLast = tokenEndComboBox.items.value.size - 2
+        tokenEndComboBox.getSelectionModel.select(if secondLast >= startTokenIndex then secondLast else 0)
+      }
     })
 
   private def createComboBoxItem(tokensLength: Int) = {
