@@ -5,7 +5,7 @@ package utils
 import org.jdom2.filter.Filters
 import org.jdom2.xpath.XPathFactory
 
-import scala.annotation.tailrec
+import scala.annotation.{ tailrec, unused }
 import scala.jdk.CollectionConverters.*
 
 /** Provides functionality to search for specific verses in the Quranic text from an XML file.
@@ -72,7 +72,7 @@ class VerseSearch {
 
       if result.isBlank then
         throw new RuntimeException(s"Verse $chapterNumber:$verseNumber($startTokenIndex, $endTokenIndex) is empty")
-      else normalizePauseMarks(result)
+      else result
     }
   }
 
@@ -94,10 +94,11 @@ class VerseSearch {
     val elements = xpath.evaluate(scriptType.getDocument).asScala.toSeq
     if elements.isEmpty then throw new RuntimeException(s"No result found")
     (startVerseIndex to endVerseIndex).zip(elements.map(_.getAttributeValue("text"))).map { case (index, text) =>
-      VerseResult(index, normalizePauseMarks(text))
+      VerseResult(index, text)
     }
   }
 
+  @unused
   private def normalizePauseMarks(text: String): String = normalizePauseMarks(text.split(" ").toList, Nil).mkString(" ")
 
   /** Normalize pause marks such that it merges to previous letter (if applicable).
