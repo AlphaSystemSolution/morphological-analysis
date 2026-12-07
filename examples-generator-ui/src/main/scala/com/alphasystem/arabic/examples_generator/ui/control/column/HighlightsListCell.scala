@@ -17,7 +17,7 @@ class HighlightsListCell extends JListCell[HighlightRange] {
   private val hBox = new HBox()
   private val label = new Label("")
   private val pane = new Pane()
-  private val button = new Button {
+  private val deleteButton = new Button {
     graphic = new MaterialDesignIconView(MaterialDesignIcon.DELETE)
     contentDisplay = ContentDisplay.GraphicOnly
     tooltip = "Delete highlight"
@@ -26,7 +26,7 @@ class HighlightsListCell extends JListCell[HighlightRange] {
       event.consume()
     }
   }
-  hBox.getChildren.addAll(label, pane, button)
+  hBox.getChildren.addAll(label, pane, deleteButton)
   HBox.setHgrow(pane, Priority.Always)
 
   override def updateItem(item: HighlightRange, empty: Boolean): Unit = {
