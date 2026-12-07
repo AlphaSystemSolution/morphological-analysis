@@ -3,7 +3,7 @@ package arabic
 package examples_generator
 package examples
 
-import arabic.model.ArabicLetters.{ ChapterPrefixWord, WordOrnateLeftParenthesis, WordOrnateRightParenthesis }
+import arabic.model.ArabicLetters.ChapterPrefixWord
 import arabic.model.{ ArabicLetterType, ArabicWord }
 import examples_generator.model.{ ColumnData, ColumnFormat, ColumnType, HighlightRange, VerseSearchResult }
 
@@ -126,10 +126,9 @@ object ColumnGenerator {
     val chapterName = ArabicWord(verseSearchResult.chapterName).unicode
     val chapterNumber = verseSearchResult.chapterNumber
     val chapterReference =
-      WordOrnateRightParenthesis
-        .concat(ChapterPrefixWord.concatWithSpace(ArabicWord(verseSearchResult.chapterName)))
+      ChapterPrefixWord
+        .concatWithSpace(ArabicWord(verseSearchResult.chapterName))
         .concatWithSpace(ArabicWord(verseSearchResult.chapterNumber))
-        .concat(WordOrnateLeftParenthesis)
         .htmlCode
     s"$Space$ArabicSmallMarkupStart$chapterReference$MarkupEnd"
   }
