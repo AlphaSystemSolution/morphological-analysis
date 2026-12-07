@@ -17,6 +17,24 @@ class HighlightsListCell extends JListCell[HighlightRange] {
   private val hBox = new HBox()
   private val label = new Label("")
   private val pane = new Pane()
+  private val moveUpButton = new Button {
+    graphic = new MaterialDesignIconView(MaterialDesignIcon.ARROW_UP_BOLD_BOX)
+    contentDisplay = ContentDisplay.GraphicOnly
+    tooltip = "Move up"
+    onAction = event => {
+      moveItem(getIndex - 1)
+      event.consume()
+    }
+  }
+  private val moveDownButton = new Button {
+    graphic = new MaterialDesignIconView(MaterialDesignIcon.ARROW_DOWN_BOLD_BOX)
+    contentDisplay = ContentDisplay.GraphicOnly
+    tooltip = "Move down"
+    onAction = event => {
+      moveItem(getIndex + 1)
+      event.consume()
+    }
+  }
   private val deleteButton = new Button {
     graphic = new MaterialDesignIconView(MaterialDesignIcon.DELETE)
     contentDisplay = ContentDisplay.GraphicOnly
@@ -26,7 +44,7 @@ class HighlightsListCell extends JListCell[HighlightRange] {
       event.consume()
     }
   }
-  hBox.getChildren.addAll(label, pane, deleteButton)
+  hBox.getChildren.addAll(label, pane, moveUpButton, moveDownButton, deleteButton)
   HBox.setHgrow(pane, Priority.Always)
 
   override def updateItem(item: HighlightRange, empty: Boolean): Unit = {
@@ -36,7 +54,19 @@ class HighlightsListCell extends JListCell[HighlightRange] {
 
     if !empty && Option(item).isDefined then {
       label.setText(item.stringValue)
+      moveUpButton.setDisable(getIndex <= 0)
+      moveDownButton.setDisable(getIndex >= getListView.getItems.size - 1)
       setGraphic(hBox)
+    }
+  }
+
+  private def moveItem(to: Int): Unit = {
+    val items = getListView.getItems
+    val from = getIndex
+    if to >= 0 && to < items.size && from >= 0 && from < items.size then {
+      items.set(from, items.set(to, items.get(from)))
+      getListView.getSelectionModel.select(to)
+      getListView.scrollTo(to)
     }
   }
 }
