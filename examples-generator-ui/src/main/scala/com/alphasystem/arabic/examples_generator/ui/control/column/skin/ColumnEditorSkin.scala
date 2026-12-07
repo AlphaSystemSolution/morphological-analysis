@@ -27,6 +27,7 @@ import scalafx.geometry.NodeOrientation.{ LeftToRight, RightToLeft }
 import scalafx.geometry.{ Orientation, Pos }
 import scalafx.scene.control.SelectionMode.Single
 import scalafx.scene.control.{
+  Accordion,
   Button,
   ComboBox,
   ListView,
@@ -36,7 +37,7 @@ import scalafx.scene.control.{
   TextField,
   ToggleGroup
 }
-import scalafx.scene.layout.{ BorderPane, GridPane }
+import scalafx.scene.layout.{ BorderPane, GridPane, VBox }
 
 import java.util.UUID
 import scala.util.Try
@@ -48,8 +49,8 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
   control.columnTypeProperty.bindBidirectional(columnTypeComboBox.valueProperty())
 
   private val textArea = new TextArea {
-    prefRowCount = 2
-    prefColumnCount = 10
+    prefRowCount = 5
+    prefColumnCount = 15
     editable = false
     wrapText = true
   }
@@ -233,7 +234,21 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
       }
     })
 
-  private val gridPane = {
+  private val textPane = {
+    val gridPane = new GridPane {
+      styleClass = ObservableBuffer("border")
+      vgap = DefaultGap
+      hgap = DefaultGap
+      alignment = Pos.Center
+      padding = DefaultInsets
+    }
+
+    gridPane.add(createLabel("Text:"), 0, 0)
+    gridPane.add(textArea, 1, 0, 3, 1)
+    gridPane
+  }
+
+  private val columnEditPane = {
     val gridPane = new GridPane {
       styleClass = ObservableBuffer("border")
       vgap = DefaultGap
@@ -256,10 +271,6 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
     row += 1
     gridPane.add(createEmptyPanel(100), 0, row)
     gridPane.add(selectVerseButton, 1, row)
-
-    row += 1
-    gridPane.add(createLabel("Text:"), 0, row)
-    gridPane.add(textArea, 1, row, 3, 1)
 
     row += 1
     gridPane.add(createLabel("Column Content Format:"), 0, row)
@@ -287,16 +298,19 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
     gridPane.add(createLabel("Use Paragraph Style:"), 0, row)
     gridPane.add(useParagraphStyleToggleSwitch, 1, row)
 
-    row += 1
-    gridPane.add(Separator(Orientation.Horizontal), 0, row, 4, 1)
+    gridPane
+  }
 
-    row += 1
-    gridPane.add(createLabel("Text Highlights:"), 0, row)
+  private val highlightsPane = {
+    val gridPane = new GridPane {
+      styleClass = ObservableBuffer("border")
+      vgap = DefaultGap
+      hgap = DefaultGap
+      alignment = Pos.Center
+      padding = DefaultInsets
+    }
 
-    row += 1
-    gridPane.add(Separator(Orientation.Horizontal), 0, row, 4, 1)
-
-    row += 1
+    var row = 0
     gridPane.add(createLabel("Token Start Index:"), 0, row)
     gridPane.add(tokenStartComboBox, 1, row)
     gridPane.add(createLabel("Token Start Text:"), 2, row)
@@ -332,11 +346,25 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
     gridPane
   }
 
-  private val mainPane =
-    new BorderPane {
-      center = gridPane
-      BorderPane.setAlignment(gridPane, Pos.Center)
+  private val mainPane = {
+    val sections = Seq(
+      createTitledPane("Column Editor", columnEditPane, expand = false),
+      createTitledPane("Highlights Editor", highlightsPane, expand = false)
+    )
+    val accordion = new Accordion() {
+      panes = sections
+      expandedPane = sections.head
     }
+    val vbox = new VBox() {
+      padding = DefaultInsets
+      spacing = DefaultGap
+      children = Seq(textPane, accordion)
+    }
+    new BorderPane {
+      center = vbox
+      BorderPane.setAlignment(vbox, Pos.Center)
+    }
+  }
 
   getChildren.addAll(mainPane)
 
