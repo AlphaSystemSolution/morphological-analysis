@@ -37,12 +37,14 @@ import scalafx.scene.control.{
   Button,
   ComboBox,
   ListView,
+  ScrollPane,
   RadioButton,
   Separator,
   TextField,
   ToggleGroup
 }
-import scalafx.scene.layout.{ BorderPane, GridPane, VBox }
+import javafx.scene.layout.Region
+import scalafx.scene.layout.{ BorderPane, GridPane, Priority, VBox }
 
 import java.util.UUID
 import scala.util.Try
@@ -58,6 +60,7 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
   textArea.setEditable(false)
   textArea.setWrapText(true)
   textArea.setPrefSize(600, 120)
+  textArea.setMinHeight(120)
 
   private val textValue = new StringProperty("")
   control.textProperty.bindBidirectional(textValue)
@@ -274,6 +277,8 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
   private val highlightsList = new ListView[HighlightRange](control.highlightsProperty)
   highlightsList.cellFactory = (_: ListView[HighlightRange]) => HighlightsListCell()
   highlightsList.getSelectionModel.selectionMode = Single
+  highlightsList.setMinHeight(5 * 24 + 2)
+  highlightsList.setPrefHeight(5 * 24 + 2)
   highlightsList.setMaxHeight(5 * 24 + 2)
   highlightsList
     .getSelectionModel
@@ -301,6 +306,7 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
 
     gridPane.add(createLabel("Text:"), 0, 0)
     gridPane.add(textArea, 1, 0, 3, 1)
+    gridPane.setMinHeight(Region.USE_PREF_SIZE)
     gridPane
   }
 
@@ -412,11 +418,18 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
       panes = sections
       expandedPane = sections.head
     }
+    val accordionScrollPane = new ScrollPane {
+      content = accordion
+      fitToWidth = true
+      hbarPolicy = ScrollPane.ScrollBarPolicy.Never
+    }
     val vbox = new VBox() {
       padding = DefaultInsets
       spacing = DefaultGap
-      children = Seq(textPane, accordion)
+      children = Seq(textPane, accordionScrollPane)
     }
+    VBox.setVgrow(textPane, Priority.Never)
+    VBox.setVgrow(accordionScrollPane, Priority.Always)
     new BorderPane {
       center = vbox
       BorderPane.setAlignment(vbox, Pos.Center)
