@@ -20,6 +20,7 @@ class ColumnEditorDialog extends Dialog[Option[ColumnData]] {
   initOwner(JFXApp3.Stage)
   title = "Create / Edit Column"
   headerText = "Create or edit column data."
+  dialogPane().stylesheets.add("/styles/glyphs_custom.css")
   dialogPane().buttonTypes = Seq(okButtonType, ButtonType.Cancel)
   dialogPane().content = dialogContent
   resizable = true

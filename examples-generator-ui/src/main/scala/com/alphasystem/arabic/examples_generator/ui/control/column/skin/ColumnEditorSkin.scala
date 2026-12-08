@@ -24,13 +24,7 @@ import javafx.scene.control.SkinBase
 import javafx.scene.paint.{ Color => FxColor }
 import jfx.incubator.scene.control.richtext.{ SyntaxDecorator, TextPos }
 import jfx.incubator.scene.control.richtext.CodeArea
-import jfx.incubator.scene.control.richtext.model.{
-  CodeTextModel,
-  ContentChange,
-  ParagraphDirection,
-  RichParagraph,
-  StyleAttributeMap
-}
+import jfx.incubator.scene.control.richtext.model.{ CodeTextModel, ContentChange, RichParagraph, StyleAttributeMap }
 import org.controlsfx.control.ToggleSwitch
 import scalafx.beans.property.StringProperty
 import scalafx.collections.ObservableBuffer
@@ -80,7 +74,6 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
   })
 
   private val DefaultHighlightTextColor = "#D2691E"
-  private var paragraphDirection = ParagraphDirection.LEFT_TO_RIGHT
   private val highlightDecorator = new SyntaxDecorator {
     override def createRichParagraph(model: CodeTextModel, index: Int): RichParagraph = {
       val paragraphs = (0 until model.size()).map(model.getPlainText)
@@ -120,9 +113,6 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
         }
         i = end
       }
-      builder.setParagraphAttributes(
-        StyleAttributeMap.builder().setParagraphDirection(paragraphDirection).build()
-      )
       builder.build()
     }
 
@@ -197,13 +187,12 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
     .onChange((_, _, nv) => {
       nv match {
         case ColumnType.Translation | ColumnType.Other =>
-          paragraphDirection = ParagraphDirection.LEFT_TO_RIGHT
+          textArea.setNodeOrientation(javafx.geometry.NodeOrientation.LEFT_TO_RIGHT)
           textArea.setFont(preferences.englishFont(20))
         case _ =>
-          paragraphDirection = ParagraphDirection.RIGHT_TO_LEFT
+          textArea.setNodeOrientation(javafx.geometry.NodeOrientation.RIGHT_TO_LEFT)
           textArea.setFont(preferences.arabicFont)
       }
-      refreshTextArea()
     })
 
   private val colSpanTextField = createPositiveIntegerTextField
