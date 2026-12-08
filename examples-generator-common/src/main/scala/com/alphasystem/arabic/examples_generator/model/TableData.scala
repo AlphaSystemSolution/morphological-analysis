@@ -38,3 +38,5 @@ object RowData {
 }
 
 case class ExampleData(examples: Seq[TableData])
+
+case class NestedTableData(tables: Seq[ExampleData])
