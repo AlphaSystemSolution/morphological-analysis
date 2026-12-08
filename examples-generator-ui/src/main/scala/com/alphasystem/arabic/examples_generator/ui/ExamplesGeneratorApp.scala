@@ -10,11 +10,11 @@ import arabic.fx.ui.util.*
 import com.alphasystem.arabic.morphologicalengine.generator.model.ConjugationTemplate
 import ui.control.conjugations.full.ConjugationTemplateConfigurationEditorDialog
 import ui.control.conjugations.paired.PairedConjugationEditorDialog
-import examples_generator.morphologicalchart.{ PairedConjugation, SingleConjugation, toConjugations }
+import examples_generator.morphologicalchart.{ PairedConjugation, SingleConjugation }
 import ui.control.conjugations.single.SingleConjugationEditorDialog
 import ui.control.examples_view.ExamplesView
 import ui.model.{ Action, FileType, InsertPosition, SaveFileRequest }
-import examples_generator.model.{ ColumnData, TableData, TableProperties, toExampleData }
+import examples_generator.model.{ ColumnData, DataFile, TableData, TableProperties, readDataFile }
 import de.jensd.fx.glyphs.fontawesome.{ FontAwesomeIcon, FontAwesomeIconView }
 import de.jensd.fx.glyphs.materialdesignicons.{ MaterialDesignIcon, MaterialDesignIconView }
 import org.slf4j.LoggerFactory
@@ -278,20 +278,18 @@ object ExamplesGeneratorApp extends JFXApp3 {
     val file = fileChooser.showOpenDialog(JFXApp3.Stage)
     if Option(file).isEmpty then return
     val path = file.toPath
-    Try(toExampleData(path)) match {
-      case Failure(_) =>
-        Try(toConjugations(path)) match {
-          case Failure(ex)           => logger.error(s"Failed to load example data from $path", ex)
-          case Success(conjugations) =>
-            backupFile(path) match {
-              case Failure(ex) => logger.error(s"Failed to backup file $path", ex)
-              case Success(_)  => mainContent.action = Action.OpenConjugationsFile(path, conjugations)
-            }
-        }
-      case Success(exampleData) =>
+    Try(readDataFile(path)) match {
+      case Failure(ex)       => logger.error(s"Failed to load data from $path", ex)
+      case Success(dataFile) =>
         backupFile(path) match {
           case Failure(ex) => logger.error(s"Failed to backup file $path", ex)
-          case Success(_)  => mainContent.action = Action.OpenExampleFile(path, exampleData)
+          case Success(_)  =>
+            dataFile match {
+              case DataFile.ExampleFile(exampleData) =>
+                mainContent.action = Action.OpenExampleFile(path, exampleData)
+              case DataFile.ConjugationsFile(conjugations) =>
+                mainContent.action = Action.OpenConjugationsFile(path, conjugations)
+            }
         }
     }
   }

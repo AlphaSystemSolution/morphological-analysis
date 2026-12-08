@@ -8,7 +8,8 @@ import arabic.morphologicalengine.conjugation.model.*
 import arabic.morphologicalengine.conjugation.model.MorphologicalTermType.*
 import arabic.morphologicalengine.generator.model.{ ChartConfiguration, ConjugationTemplate }
 import io.circe.generic.semiauto.{ deriveDecoder, deriveEncoder }
-import io.circe.{ Decoder, Encoder }
+import io.circe.syntax.*
+import io.circe.{ Decoder, Encoder, Json }
 
 import java.nio.file.{ Files, Path }
 import java.util.UUID
@@ -70,6 +71,14 @@ def toPairedConjugationRequest(path: Path): PairedConjugationRequest = fromFile(
 def toConjugationTemplate(path: Path): ConjugationTemplate = fromFile(path)
 
 def toConjugations(path: Path): Conjugations = fromFile(path)
+
+def toConjugations(json: Json): Conjugations =
+  json.as[Conjugations] match {
+    case Right(value) => value
+    case Left(ex)     => throw ex
+  }
+
+def toConjugationsJson(conjugations: Conjugations): Json = conjugations.asJson
 
 def toMorphologicalChart(value: String): MorphologicalChart = fromString[MorphologicalChart](value)
 
