@@ -115,10 +115,20 @@ object ColumnGenerator {
     val startSeparator =
       if finalText.startsWith("[") || finalText.startsWith(DefaultMarkup) then NoBreakingSpace else Empty
     val endSeparator = if finalText.endsWith(DefaultMarkup) then NoBreakingSpace else Empty
+
+    val moveChapterReferenceToNextLine =
+      maybeVerseSearchResult.flatMap(_.moveChapterReferenceToNextLine).getOrElse(false)
+
     val chapterReference = maybeVerseSearchResult
       .filter(_.appendChapterReference)
       .map(buildChapterReference)
+      .map { chapterReference =>
+        val moveChapterReferenceToNextLineInstruction =
+          if moveChapterReferenceToNextLine then s"$Space+$NewLine" else Space
+        moveChapterReferenceToNextLineInstruction + chapterReference
+      }
       .getOrElse(Empty)
+
     s"$columnPrefix$separator$markupStart$startSeparator$finalText$endSeparator$markupEnd$chapterReference"
   }
 
@@ -130,7 +140,7 @@ object ColumnGenerator {
         .concatWithSpace(ArabicWord(verseSearchResult.chapterName))
         .concatWithSpace(ArabicWord(verseSearchResult.chapterNumber))
         .htmlCode
-    s"$Space$ArabicSmallMarkupStart$chapterReference$MarkupEnd"
+    s"$ArabicSmallMarkupStart$chapterReference$MarkupEnd"
   }
 
   private def buildTranslationColumn(

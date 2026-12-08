@@ -34,6 +34,7 @@ class VerseSelectionDialog extends Dialog[Option[VerseSearchResult]] {
           endTokenIndex = dialogContent.tokenRange.endTokenIndex,
           text = dialogContent.selectedText,
           appendChapterReference = dialogContent.appendChapterReference,
+          moveChapterReferenceToNextLine = Option(dialogContent.moveChapterReferenceToNextLine),
           scriptType = Option(dialogContent.scriptType)
         )
       )

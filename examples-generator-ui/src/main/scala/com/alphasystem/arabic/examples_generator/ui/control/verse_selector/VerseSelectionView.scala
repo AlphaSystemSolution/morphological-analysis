@@ -25,6 +25,7 @@ class VerseSelectionView extends Control {
   private[verse_selector] val verseRangeProperty = ObjectProperty[VerseRange](this, "verseRange")
   private[verse_selector] val tokenRangeProperty = ObjectProperty[TokenRange](this, "tokenRange")
   private[verse_selector] val appendChapterReferenceProperty = BooleanProperty(true)
+  private[verse_selector] val moveChapterReferenceToNextLineProperty = BooleanProperty(true)
   private[verse_selector] val verseTextProperty = ReadOnlyStringWrapper("")
   private[verse_selector] val selectedTextProperty = ReadOnlyStringWrapper("")
   private[verse_selector] var pendingSelection: Option[VerseSearchResult] = None
@@ -65,11 +66,16 @@ class VerseSelectionView extends Control {
   private[verse_selector] def appendChapterReference_=(value: Boolean): Unit = appendChapterReferenceProperty.value =
     value
 
+  def moveChapterReferenceToNextLine: Boolean = moveChapterReferenceToNextLineProperty.value
+  private[verse_selector] def moveChapterReferenceToNextLine_=(value: Boolean): Unit =
+    moveChapterReferenceToNextLineProperty.value = value
+
   def chapters: Seq[ChapterInfo] = chaptersProperty.toSeq
 
   def setInitialSelection(result: VerseSearchResult): Unit = {
     pendingSelection = Some(result)
     appendChapterReference = result.appendChapterReference
+    moveChapterReferenceToNextLine = result.moveChapterReferenceToNextLine.getOrElse(false)
     if chapters.nonEmpty then {
       chapters.find(_.chapterNumber == result.chapterNumber) match {
         case Some(chapterInfo) =>
@@ -89,6 +95,7 @@ class VerseSelectionView extends Control {
     selectedText = ""
     tokenRange = null
     appendChapterReference = true
+    moveChapterReferenceToNextLine = false
     scriptType = ScriptType.Simple
     chapters.headOption.foreach(selectedChapter = _)
   }

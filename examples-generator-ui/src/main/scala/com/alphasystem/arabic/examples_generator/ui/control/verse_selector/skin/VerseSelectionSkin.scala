@@ -39,6 +39,11 @@ class VerseSelectionSkin private[verse_selector] (control: VerseSelectionView)
   private val appendChapterReferenceCheckBox = new ToggleSwitch()
   control.appendChapterReferenceProperty.bindBidirectional(appendChapterReferenceCheckBox.selectedProperty)
   appendChapterReferenceCheckBox.setSelected(control.appendChapterReference)
+  private val moveChapterReferenceToNextLineCheckBox = new ToggleSwitch()
+  control
+    .moveChapterReferenceToNextLineProperty
+    .bindBidirectional(moveChapterReferenceToNextLineCheckBox.selectedProperty)
+  moveChapterReferenceToNextLineCheckBox.setSelected(control.moveChapterReferenceToNextLine)
   private val selectedText = new TextArea {
     font = preferences.arabicFont(30)
     editable = true
@@ -154,6 +159,8 @@ class VerseSelectionSkin private[verse_selector] (control: VerseSelectionView)
     row += 1
     gridPane.add(createLabel("Append chapter reference:"), 0, row)
     gridPane.add(appendChapterReferenceCheckBox, 1, row)
+    gridPane.add(createLabel("Move chapter reference to next line:"), 2, row)
+    gridPane.add(moveChapterReferenceToNextLineCheckBox, 3, row)
 
     row += 1
     gridPane.add(createLabel("Selected verse(s):"), 0, row, 1, 1)

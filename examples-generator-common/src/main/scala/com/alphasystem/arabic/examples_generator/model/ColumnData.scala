@@ -108,6 +108,7 @@ case class VerseSearchResult(
   endTokenIndex: Int,
   text: String,
   appendChapterReference: Boolean,
+  moveChapterReferenceToNextLine: Option[Boolean] = None,
   scriptType: Option[ScriptType] = None)
 
 enum ColumnFormat(val value: String) extends Enum[ColumnFormat] {
