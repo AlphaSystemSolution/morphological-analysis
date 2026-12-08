@@ -395,6 +395,8 @@ package object arabic {
 
   def toYaml[A](a: A)(using Encoder[A]): String = yamlPrinter.pretty(a.asJson)
 
+  def toYaml(json: Json): String = yamlPrinter.pretty(json)
+
   def fromFile[T](path: Path)(using dec: Decoder[T]): T =
     Using(Source.fromFile(path.toFile))(source => fromString(source.mkString)) match
       case Failure(ex)    => throw ex

@@ -4,6 +4,7 @@ package examples_generator
 
 import io.circe.{ Decoder, Encoder, HCursor, Json }
 import io.circe.generic.auto.*
+import io.circe.syntax.*
 
 import java.nio.file.Path
 import scala.util.{ Failure, Success, Try }
@@ -66,5 +67,13 @@ package object model {
 
   def fromExampleData(exampleData: ExampleData): String = toYaml(exampleData)
 
+  def toExampleDataJson(exampleData: ExampleData): Json = exampleData.asJson
+
   def toExampleData(path: Path): ExampleData = fromFile(path)
+
+  def toExampleData(json: Json): ExampleData =
+    json.as[ExampleData] match {
+      case Right(value) => value
+      case Left(ex)     => throw ex
+    }
 }

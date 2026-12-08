@@ -5,12 +5,12 @@ package ui
 package model
 
 import examples_generator.examples.ExampleFileGenerator
-import examples_generator.model.{ ExampleData, fromExampleData, toExampleData }
+import examples_generator.model.{ DataFileKind, ExampleData, toDataFileYaml, toExampleData, toExampleDataJson }
 import examples_generator.morphologicalchart.{
   Conjugations,
   ConjugationsFileGenerator,
-  fromConjugations,
-  toConjugations
+  toConjugations,
+  toConjugationsJson
 }
 
 import java.nio.charset.StandardCharsets
@@ -30,7 +30,7 @@ case class SaveFileRequest(
     }
 
   private def generateExampleDocument(exampleData: ExampleData): Unit = {
-    val value = fromExampleData(exampleData)
+    val value = toDataFileYaml(DataFileKind.Example, toExampleDataJson(exampleData))
     val backupFilePath = toBackupFile(path)
     Files.writeString(backupFilePath, value, StandardCharsets.UTF_8)
     toExampleData(backupFilePath)
@@ -39,7 +39,7 @@ case class SaveFileRequest(
   }
 
   private def generateConjugationDocument(conjugations: Conjugations): Unit = {
-    val value = fromConjugations(conjugations)
+    val value = toDataFileYaml(DataFileKind.Conjugations, toConjugationsJson(conjugations))
     val backupFilePath = toBackupFile(path)
     Files.writeString(backupFilePath, value, StandardCharsets.UTF_8)
     toConjugations(backupFilePath)
