@@ -3,6 +3,8 @@ package arabic
 package examples_generator
 package model
 
+import arabic.utils.ScriptType
+
 import java.util.UUID
 
 case class ColumnData(
@@ -105,7 +107,9 @@ case class VerseSearchResult(
   startTokenIndex: Int,
   endTokenIndex: Int,
   text: String,
-  appendChapterReference: Boolean)
+  appendChapterReference: Boolean,
+  moveChapterReferenceToNextLine: Option[Boolean] = None,
+  scriptType: Option[ScriptType] = None)
 
 enum ColumnFormat(val value: String) extends Enum[ColumnFormat] {
   case Default extends ColumnFormat('\u2014'.toString)

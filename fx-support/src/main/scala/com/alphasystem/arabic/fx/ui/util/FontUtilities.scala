@@ -17,6 +17,7 @@ object FontUtilities {
   private val arabicFonts = List(
     "Al Bayan",
     "KFGQPC Uthman Taha Naskh",
+    "KFGQPC HAFS Uthmanic Script",
     "KFGQPC Uthmanic Script HAFS",
     "Arabic Typesetting",
     "Traditional Arabic"

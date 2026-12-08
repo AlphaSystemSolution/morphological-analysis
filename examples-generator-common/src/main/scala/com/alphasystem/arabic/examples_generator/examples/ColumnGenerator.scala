@@ -3,7 +3,7 @@ package arabic
 package examples_generator
 package examples
 
-import arabic.model.ArabicLetters.{ ChapterPrefixWord, WordOrnateLeftParenthesis, WordOrnateRightParenthesis }
+import arabic.model.ArabicLetters.ChapterPrefixWord
 import arabic.model.{ ArabicLetterType, ArabicWord }
 import examples_generator.model.{ ColumnData, ColumnFormat, ColumnType, HighlightRange, VerseSearchResult }
 
@@ -23,6 +23,9 @@ object ColumnGenerator {
   private val TranslationParagraphStyleName = ".TranslationParagraph"
   private val JustifyAlignStyleName = ".text-justify"
   private val MarkupEnd = "#"
+
+  // KFGQPC HAFS Uthmanic Script private-use ornamented verse numbers: U+FC00 = 1 ... U+FD1D = 286
+  private val OrnamentedVerseNumberBase = 0xfbff
 
   def buildColumn(separator: String)(columnData: ColumnData): String = {
     val text = columnData.text
@@ -104,9 +107,7 @@ object ColumnGenerator {
     finalText = maybeVerseSearchResult
       .map(r => r.startVerseNumber to r.endVerseNumber)
       .getOrElse(Seq.empty)
-      .map(vn =>
-        s"&#8235;${WordOrnateRightParenthesis.concat(ArabicWord(vn)).concat(WordOrnateLeftParenthesis).htmlCode}&#8236;"
-      )
+      .map(vn => s"&#8235;&#${OrnamentedVerseNumberBase + vn};&#8236;")
       .foldLeft(finalText) { case (text, verseNumber) =>
         text.replaceFirst(ArabicLetterType.EndOfAyah.htmlCode, verseNumber)
       }
@@ -114,10 +115,20 @@ object ColumnGenerator {
     val startSeparator =
       if finalText.startsWith("[") || finalText.startsWith(DefaultMarkup) then NoBreakingSpace else Empty
     val endSeparator = if finalText.endsWith(DefaultMarkup) then NoBreakingSpace else Empty
+
+    val moveChapterReferenceToNextLine =
+      maybeVerseSearchResult.flatMap(_.moveChapterReferenceToNextLine).getOrElse(false)
+
     val chapterReference = maybeVerseSearchResult
       .filter(_.appendChapterReference)
       .map(buildChapterReference)
+      .map { chapterReference =>
+        val moveChapterReferenceToNextLineInstruction =
+          if moveChapterReferenceToNextLine then s"$Space+$NewLine" else Space
+        moveChapterReferenceToNextLineInstruction + chapterReference
+      }
       .getOrElse(Empty)
+
     s"$columnPrefix$separator$markupStart$startSeparator$finalText$endSeparator$markupEnd$chapterReference"
   }
 
@@ -125,12 +136,11 @@ object ColumnGenerator {
     val chapterName = ArabicWord(verseSearchResult.chapterName).unicode
     val chapterNumber = verseSearchResult.chapterNumber
     val chapterReference =
-      WordOrnateRightParenthesis
-        .concat(ChapterPrefixWord.concatWithSpace(ArabicWord(verseSearchResult.chapterName)))
+      ChapterPrefixWord
+        .concatWithSpace(ArabicWord(verseSearchResult.chapterName))
         .concatWithSpace(ArabicWord(verseSearchResult.chapterNumber))
-        .concat(WordOrnateLeftParenthesis)
         .htmlCode
-    s"$Space$ArabicSmallMarkupStart$chapterReference$MarkupEnd"
+    s"$ArabicSmallMarkupStart$chapterReference$MarkupEnd"
   }
 
   private def buildTranslationColumn(

@@ -59,7 +59,11 @@ abstract class UIUserPreferences protected (klass: Class[?]) extends GenericPref
 
   def arabicFont: Font = arabicFont(arabicFontSize)
 
-  def arabicFont(size: Double): Font = Font(arabicFontName, FontWeight.NORMAL, FontPosture.REGULAR, size)
+  def arabicFont(size: Double): Font = arabicFont(arabicFontName, size)
+
+  def arabicFont(fontName: String): Font = arabicFont(fontName, arabicFontSize)
+
+  def arabicFont(fontName: String, size: Double): Font = Font(fontName, FontWeight.NORMAL, FontPosture.REGULAR, size)
 
   def englishFont: Font = englishFont(englishFontSize)
 

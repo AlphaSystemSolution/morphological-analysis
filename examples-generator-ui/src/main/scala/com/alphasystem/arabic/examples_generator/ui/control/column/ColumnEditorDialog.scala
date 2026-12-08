@@ -10,6 +10,7 @@ import scalafx.Includes.*
 import scalafx.application.JFXApp3
 import scalafx.scene.control.ButtonBar.ButtonData
 import scalafx.scene.control.{ ButtonType, Dialog }
+import scalafx.stage.Screen
 
 class ColumnEditorDialog extends Dialog[Option[ColumnData]] {
 
@@ -19,8 +20,11 @@ class ColumnEditorDialog extends Dialog[Option[ColumnData]] {
   initOwner(JFXApp3.Stage)
   title = "Create / Edit Column"
   headerText = "Create or edit column data."
+  dialogPane().stylesheets.add("/styles/glyphs_custom.css")
   dialogPane().buttonTypes = Seq(okButtonType, ButtonType.Cancel)
   dialogPane().content = dialogContent
+  resizable = true
+  dialogPane().setPrefHeight(math.min(800.0, Screen.primary.visualBounds.height * 0.9))
 
   resultConverter = dialogButtonType =>
     if dialogButtonType == okButtonType then Some(dialogContent.columnData)

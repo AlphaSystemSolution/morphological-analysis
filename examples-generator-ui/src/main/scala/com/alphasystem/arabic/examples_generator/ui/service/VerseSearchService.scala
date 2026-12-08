@@ -7,7 +7,7 @@ package service
 import ui.model.VerseSearchRequest
 import ui.control.verse_selector.VerseSelectionView
 import morphologicalanalysis.ui.service.ServiceAdapter
-import com.alphasystem.arabic.utils.{ VerseResult, VerseSearch }
+import arabic.utils.{ VerseResult, VerseSearch }
 import scalafx.Includes.*
 
 class VerseSearchService(view: VerseSelectionView) extends ServiceAdapter[VerseSearchRequest, Seq[VerseResult]](view) {
@@ -15,7 +15,7 @@ class VerseSearchService(view: VerseSelectionView) extends ServiceAdapter[VerseS
   private val verseSearch = VerseSearch()
 
   override protected def getResponse(request: VerseSearchRequest): Seq[VerseResult] =
-    verseSearch.searchVerses(request.chapterNumber, request.startVerseIndex, request.endVerseIndex)
+    verseSearch.searchVerses(request.scriptType, request.chapterNumber, request.startVerseIndex, request.endVerseIndex)
 
   override protected def doOnSucceeded(result: Seq[VerseResult]): Unit = view.updateSelectedText(result)
 

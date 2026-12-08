@@ -3,10 +3,9 @@ package arabic
 package utils
 
 import org.jdom2.filter.Filters
-import org.jdom2.input.SAXBuilder
 import org.jdom2.xpath.XPathFactory
 
-import scala.annotation.tailrec
+import scala.annotation.{ tailrec, unused }
 import scala.jdk.CollectionConverters.*
 
 /** Provides functionality to search for specific verses in the Quranic text from an XML file.
@@ -15,9 +14,6 @@ class VerseSearch {
 
   import VerseSearch.*
 
-  private val builder = new SAXBuilder
-  private val document = builder.build("quran-simple.xml".asResourceUrl)
-
   /** Returns ChapterInfo, containing chapter number, name, and verse counts.
     *
     * @return
@@ -25,10 +21,11 @@ class VerseSearch {
     */
   def getChapters: Seq[ChapterInfo] = {
     val chapterNamesPath = XPathFactory.instance.compile("//sura/@name", Filters.attribute())
-    val chapterNames = chapterNamesPath.evaluate(document).asScala.toSeq.map(_.getValue)
+    val simpleDocument = ScriptType.Simple.getDocument
+    val chapterNames = chapterNamesPath.evaluate(simpleDocument).asScala.toSeq.map(_.getValue)
     chapterNames.zipWithIndex.map { (chapterName, index) =>
       val verseCountPath = XPathFactory.instance.compile(s"count(//sura[@name='$chapterName']/*)")
-      val verseCount = verseCountPath.evaluate(document).asScala.toSeq.head.asInstanceOf[Double]
+      val verseCount = verseCountPath.evaluate(simpleDocument).asScala.toSeq.head.asInstanceOf[Double]
       ChapterInfo(index + 1, chapterName, verseCount.toInt)
     }
   }
@@ -36,6 +33,8 @@ class VerseSearch {
   /** Searches and retrieves a specific verse from a chapter in the text, optionally slicing the verse text based on a
     * given range of tokens.
     *
+    * @param scriptType
+    *   The script type to use for the search.
     * @param chapterNumber
     *   The chapter number to search within.
     * @param verseNumber
@@ -50,6 +49,7 @@ class VerseSearch {
     *   If the specified verse is not found, or if the token range is invalid.
     */
   def searchVerse(
+    scriptType: ScriptType,
     chapterNumber: Int,
     verseNumber: Int,
     tokenStart: Option[Int] = None,
@@ -57,7 +57,7 @@ class VerseSearch {
   ): String = {
     val xpath =
       XPathFactory.instance.compile(s"//sura[@index='$chapterNumber']/aya[@index='$verseNumber']", Filters.element)
-    val elements = xpath.evaluate(document).asScala.toSeq
+    val elements = xpath.evaluate(scriptType.getDocument).asScala.toSeq
     if elements.isEmpty then throw new RuntimeException(s"Verse $chapterNumber:$verseNumber not found")
     else {
       val element = elements.head
@@ -72,11 +72,12 @@ class VerseSearch {
 
       if result.isBlank then
         throw new RuntimeException(s"Verse $chapterNumber:$verseNumber($startTokenIndex, $endTokenIndex) is empty")
-      else normalizePauseMarks(result)
+      else result
     }
   }
 
-  def searchVerses(chapterNumber: Int, startVerseIndex: Int, endVerseIndex: Int): Seq[VerseResult] = {
+  def searchVerses(scriptType: ScriptType, chapterNumber: Int, startVerseIndex: Int, endVerseIndex: Int)
+    : Seq[VerseResult] = {
     if endVerseIndex < startVerseIndex then
       throw new IllegalArgumentException(
         s"start index ($startVerseIndex) must be equal of less than end index ($endVerseIndex)"
@@ -90,13 +91,14 @@ class VerseSearch {
           Filters.element
         )
 
-    val elements = xpath.evaluate(document).asScala.toSeq
+    val elements = xpath.evaluate(scriptType.getDocument).asScala.toSeq
     if elements.isEmpty then throw new RuntimeException(s"No result found")
     (startVerseIndex to endVerseIndex).zip(elements.map(_.getAttributeValue("text"))).map { case (index, text) =>
-      VerseResult(index, normalizePauseMarks(text))
+      VerseResult(index, text)
     }
   }
 
+  @unused
   private def normalizePauseMarks(text: String): String = normalizePauseMarks(text.split(" ").toList, Nil).mkString(" ")
 
   /** Normalize pause marks such that it merges to previous letter (if applicable).

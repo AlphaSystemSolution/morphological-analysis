@@ -22,3 +22,8 @@
 .tab-pane .tab:selected .tab-label {
     -fx-font-weight: bold;
 }
+
+.rich-text-area .caret {
+    -fx-stroke: -fx-accent;
+    -fx-stroke-width: 2px;
+}
