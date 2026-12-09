@@ -2,12 +2,13 @@ package com.alphasystem
 package arabic
 package examples_generator
 
-import io.circe.{ Decoder, Encoder, HCursor, Json }
+import arabic.utils.ScriptType
+import io.circe.{Decoder, Encoder, HCursor, Json}
 import io.circe.generic.auto.*
 import io.circe.syntax.*
 
 import java.nio.file.Path
-import scala.util.{ Failure, Success, Try }
+import scala.util.{Failure, Success, Try}
 
 package object model {
 
@@ -63,6 +64,15 @@ package object model {
     (c: HCursor) =>
       Try(Color.valueOf(c.value.asString.get)) match
         case Failure(ex)    => exceptionToDecodingFailure(ex, c)
+        case Success(value) => Right(value)
+
+  given ScriptTypeEncoder: Encoder[ScriptType] =
+    (a: ScriptType) => Json.fromString(a.name)
+
+  given ScriptTypeDecoder: Decoder[ScriptType] =
+    (c: HCursor) =>
+      Try(ScriptType.valueOf(c.value.asString.get)) match
+        case Failure(ex) => exceptionToDecodingFailure(ex, c)
         case Success(value) => Right(value)
 
   def fromExampleData(exampleData: ExampleData): String = toYaml(exampleData)
