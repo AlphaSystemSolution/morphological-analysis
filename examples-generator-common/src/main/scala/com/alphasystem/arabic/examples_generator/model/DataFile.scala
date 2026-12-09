@@ -5,7 +5,7 @@ package model
 
 import examples_generator.morphologicalchart.Conjugations
 import io.circe.syntax.*
-import io.circe.{Decoder, Encoder, Json}
+import io.circe.{ Decoder, Encoder, Json }
 
 import java.nio.file.Path
 import scala.util.Try
@@ -21,7 +21,7 @@ object DataFileKind {
     Decoder
       .decodeString
       .emap(value =>
-          Try(DataFileKind.valueOf(value))
+        Try(DataFileKind.valueOf(value))
           .toEither
           .left
           .map(_ => s"Unknown fileType: $value")

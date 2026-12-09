@@ -3,12 +3,12 @@ package arabic
 package examples_generator
 
 import arabic.utils.ScriptType
-import io.circe.{Decoder, Encoder, HCursor, Json}
+import io.circe.{ Decoder, Encoder, HCursor, Json }
 import io.circe.generic.auto.*
 import io.circe.syntax.*
 
 import java.nio.file.Path
-import scala.util.{Failure, Success, Try}
+import scala.util.{ Failure, Success, Try }
 
 package object model {
 
@@ -72,7 +72,7 @@ package object model {
   given ScriptTypeDecoder: Decoder[ScriptType] =
     (c: HCursor) =>
       Try(ScriptType.valueOf(c.value.asString.get)) match
-        case Failure(ex) => exceptionToDecodingFailure(ex, c)
+        case Failure(ex)    => exceptionToDecodingFailure(ex, c)
         case Success(value) => Right(value)
 
   def fromExampleData(exampleData: ExampleData): String = toYaml(exampleData)
