@@ -70,7 +70,10 @@ class ColumnEditorSkin private (control: ColumnEditorView) extends SkinBase[Colu
     })
   textValue.onChange((_, _, nv) => {
     val text = Option(nv).getOrElse("")
-    if text != textArea.getText then textArea.setText(text)
+    if text != textArea.getText then {
+      textArea.clearSelection()
+      textArea.setText(text)
+    }
   })
 
   private val DefaultHighlightTextColor = "#D2691E"
