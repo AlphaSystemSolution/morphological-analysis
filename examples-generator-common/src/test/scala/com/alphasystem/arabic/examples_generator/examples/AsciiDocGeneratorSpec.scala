@@ -16,7 +16,7 @@ class AsciiDocGeneratorSpec extends FunSuite {
   private val testAttributes = "attributes"
 
   private val emptyTableData = {
-    val exampleData = ExampleData(
+    val exampleData = SingleTableData(
       Seq(
         TableData(
           id = id,
@@ -123,7 +123,7 @@ class AsciiDocGeneratorSpec extends FunSuite {
   }
 
   private val generateDocumentData = {
-    val exampleData = ExampleData(
+    val exampleData = SingleTableData(
       Seq(
         TableData(
           id = id,

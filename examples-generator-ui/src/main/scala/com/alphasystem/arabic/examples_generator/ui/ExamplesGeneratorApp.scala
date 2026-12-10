@@ -301,7 +301,7 @@ object ExamplesGeneratorApp extends JFXApp3 {
     mainContent.fileType match {
       case FileType.Example =>
         val maybeExampleRequest = mainContent.exampleRequest
-        maybeExampleRequest.map(_.exampleData) match {
+        maybeExampleRequest.map(_.singleTableData) match {
           case Some(exampleData) =>
             val savedPath = maybeExampleRequest.flatMap(_.path)
             val openFileChooserDialog = savedPath.isEmpty || saveAs
@@ -314,7 +314,7 @@ object ExamplesGeneratorApp extends JFXApp3 {
                 saveExampleDataService.executeService(
                   SaveFileRequest(
                     path = filePath,
-                    exampleData = Some(exampleData),
+                    singleTableData = Some(exampleData),
                     newFileSaved = openFileChooserDialog
                   )
                 )

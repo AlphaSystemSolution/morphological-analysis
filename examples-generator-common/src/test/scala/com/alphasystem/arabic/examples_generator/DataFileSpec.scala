@@ -5,7 +5,7 @@ package examples_generator
 import examples_generator.model.{
   DataFile,
   DataFileKind,
-  ExampleData,
+  SingleTableData,
   TableColumnInfo,
   TableData,
   TableProperties,
@@ -29,7 +29,7 @@ class DataFileSpec extends FunSuite {
     finally Files.deleteIfExists(path)
   }
 
-  private val exampleData = ExampleData(
+  private val exampleData = SingleTableData(
     Seq(TableData(UUID.randomUUID(), TableProperties("test", Seq(TableColumnInfo(UUID.randomUUID(), 100)))))
   )
 

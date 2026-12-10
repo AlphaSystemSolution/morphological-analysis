@@ -37,10 +37,10 @@ object RowData {
     new RowData(UUID.randomUUID(), Seq(ColumnData(UUID.randomUUID(), ColumnType.Other, "{nbsp}")))
 }
 
-case class ExampleData(examples: Seq[TableData])
+case class SingleTableData(examples: Seq[TableData])
 
-object ExampleData {
-  def apply(tableData: TableData): ExampleData = ExampleData(Seq(tableData))
+object SingleTableData {
+  def apply(tableData: TableData): SingleTableData = SingleTableData(Seq(tableData))
 }
 
 case class NestedTableData(tag: String, unbreakable: Boolean, tables: Seq[TableData]) {

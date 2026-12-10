@@ -5,7 +5,7 @@ package ui
 package model
 
 import examples_generator.examples.ExampleFileGenerator
-import examples_generator.model.{ DataFileKind, ExampleData, toDataFileYaml, toExampleData, toExampleDataJson }
+import examples_generator.model.{ DataFileKind, SingleTableData, toDataFileYaml, toExampleData, toExampleDataJson }
 import examples_generator.morphologicalchart.{
   Conjugations,
   ConjugationsFileGenerator,
@@ -17,25 +17,25 @@ import java.nio.charset.StandardCharsets
 import java.nio.file.{ Files, Path, Paths, StandardCopyOption }
 
 case class SaveFileRequest(
-  path: Path,
-  exampleData: Option[ExampleData] = None,
-  conjugations: Option[Conjugations] = None,
-  newFileSaved: Boolean = false) {
+                            path: Path,
+                            singleTableData: Option[SingleTableData] = None,
+                            conjugations: Option[Conjugations] = None,
+                            newFileSaved: Boolean = false) {
 
   def generateDocument(): Unit =
-    (exampleData, conjugations) match {
+    (singleTableData, conjugations) match {
       case (Some(exampleData), _)  => generateExampleDocument(exampleData)
       case (_, Some(conjugations)) => generateConjugationDocument(conjugations)
       case _                       => throw new IllegalArgumentException("Invalid request")
     }
 
-  private def generateExampleDocument(exampleData: ExampleData): Unit = {
-    val value = toDataFileYaml(DataFileKind.Example, toExampleDataJson(exampleData))
+  private def generateExampleDocument(singleTableData: SingleTableData): Unit = {
+    val value = toDataFileYaml(DataFileKind.Example, toExampleDataJson(singleTableData))
     val backupFilePath = toBackupFile(path)
     Files.writeString(backupFilePath, value, StandardCharsets.UTF_8)
     toExampleData(backupFilePath)
     Files.copy(backupFilePath, path, StandardCopyOption.REPLACE_EXISTING)
-    ExampleFileGenerator.generateDocument(exampleData = exampleData, destPath = toAsciidocPath(path))
+    ExampleFileGenerator.generateDocument(singleTableData = singleTableData, destPath = toAsciidocPath(path))
   }
 
   private def generateConjugationDocument(conjugations: Conjugations): Unit = {

@@ -3,7 +3,7 @@ package arabic
 package examples_generator
 package examples
 
-import examples_generator.model.{ ExampleData, RowData }
+import examples_generator.model.{ SingleTableData, RowData }
 
 import java.nio.file.{ Files, Path }
 import scala.collection.mutable.ListBuffer
@@ -12,11 +12,11 @@ import scala.jdk.CollectionConverters.*
 object ExampleFileGenerator {
 
   private[examples] def buildTable(
-    exampleData: ExampleData,
-    nestedTable: Boolean = false,
-    attributes: String
+                                    singleTableData: SingleTableData,
+                                    nestedTable: Boolean = false,
+                                    attributes: String
   ): Seq[String] = {
-    val tableRequests = exampleData.examples
+    val tableRequests = singleTableData.examples
     val buffer = ListBuffer[String]()
     if attributes.nonEmpty then buffer.addOne(attributes)
     tableRequests.foreach { tableData =>
@@ -44,11 +44,11 @@ object ExampleFileGenerator {
     s"// Row ${index + 1}" +: rowData.columns.map(ColumnGenerator.buildColumn(separator)) :+ ""
 
   def generateDocument(
-    exampleData: ExampleData,
-    destPath: Path,
-    nestedTable: Boolean = false
+                        singleTableData: SingleTableData,
+                        destPath: Path,
+                        nestedTable: Boolean = false
   ): Path = {
     val attributes = asciidoc.loadAttributes(destPath.getParent)
-    Files.write(destPath, buildTable(exampleData, nestedTable, attributes).asJava)
+    Files.write(destPath, buildTable(singleTableData, nestedTable, attributes).asJava)
   }
 }

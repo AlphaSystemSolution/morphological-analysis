@@ -29,7 +29,7 @@ object DataFileKind {
 }
 
 enum DataFile {
-  case ExampleFile(data: ExampleData)
+  case ExampleFile(data: SingleTableData)
   case ConjugationsFile(data: Conjugations)
 }
 

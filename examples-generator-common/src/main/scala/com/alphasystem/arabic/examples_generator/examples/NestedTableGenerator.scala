@@ -3,7 +3,7 @@ package arabic
 package examples_generator
 package examples
 
-import com.alphasystem.arabic.examples_generator.model.{ ExampleData, NestedTableData }
+import com.alphasystem.arabic.examples_generator.model.{ SingleTableData, NestedTableData }
 
 import scala.collection.mutable.ListBuffer
 
@@ -21,7 +21,7 @@ object NestedTableGenerator {
       .addOne("|===")
       .addOne("")
 
-    tables.map(ExampleData(_)).map(ExampleFileGenerator.buildTable(_, true, "")).foreach { innerColumn =>
+    tables.map(SingleTableData(_)).map(ExampleFileGenerator.buildTable(_, true, "")).foreach { innerColumn =>
       buffer.addOne("a|").addAll(innerColumn)
     }
 

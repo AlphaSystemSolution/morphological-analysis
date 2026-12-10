@@ -75,14 +75,14 @@ package object model {
         case Failure(ex)    => exceptionToDecodingFailure(ex, c)
         case Success(value) => Right(value)
 
-  def fromExampleData(exampleData: ExampleData): String = toYaml(exampleData)
+  def fromExampleData(singleTableData: SingleTableData): String = toYaml(singleTableData)
 
-  def toExampleDataJson(exampleData: ExampleData): Json = exampleData.asJson
+  def toExampleDataJson(singleTableData: SingleTableData): Json = singleTableData.asJson
 
-  def toExampleData(path: Path): ExampleData = fromFile(path)
+  def toExampleData(path: Path): SingleTableData = fromFile(path)
 
-  def toExampleData(json: Json): ExampleData =
-    json.as[ExampleData] match {
+  def toExampleData(json: Json): SingleTableData =
+    json.as[SingleTableData] match {
       case Right(value) => value
       case Left(ex)     => throw ex
     }
