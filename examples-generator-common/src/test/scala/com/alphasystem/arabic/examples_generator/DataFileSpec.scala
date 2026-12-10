@@ -5,7 +5,7 @@ package examples_generator
 import examples_generator.model.{
   DataFile,
   DataFileKind,
-  SingleTableData,
+  ExampleData,
   TableColumnInfo,
   TableData,
   TableProperties,
@@ -29,8 +29,8 @@ class DataFileSpec extends FunSuite {
     finally Files.deleteIfExists(path)
   }
 
-  private val exampleData = SingleTableData(
-    Seq(TableData(UUID.randomUUID(), TableProperties("test", Seq(TableColumnInfo(UUID.randomUUID(), 100)))))
+  private val exampleData = ExampleData(
+    Some(Seq(TableData(UUID.randomUUID(), TableProperties("test", Seq(TableColumnInfo(UUID.randomUUID(), 100))))))
   )
 
   test("readDataFile: reads legacy example file without fileType") {

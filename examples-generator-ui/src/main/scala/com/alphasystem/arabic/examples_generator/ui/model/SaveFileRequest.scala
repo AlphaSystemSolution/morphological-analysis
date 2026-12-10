@@ -5,7 +5,14 @@ package ui
 package model
 
 import examples_generator.examples.ExampleFileGenerator
-import examples_generator.model.{ DataFileKind, SingleTableData, toDataFileYaml, toExampleData, toExampleDataJson }
+import examples_generator.model.{
+  DataFileKind,
+  ExampleData,
+  SingleTableData,
+  toDataFileYaml,
+  toExampleData,
+  toExampleDataJson
+}
 import examples_generator.morphologicalchart.{
   Conjugations,
   ConjugationsFileGenerator,
@@ -17,10 +24,10 @@ import java.nio.charset.StandardCharsets
 import java.nio.file.{ Files, Path, Paths, StandardCopyOption }
 
 case class SaveFileRequest(
-                            path: Path,
-                            singleTableData: Option[SingleTableData] = None,
-                            conjugations: Option[Conjugations] = None,
-                            newFileSaved: Boolean = false) {
+  path: Path,
+  singleTableData: Option[SingleTableData] = None,
+  conjugations: Option[Conjugations] = None,
+  newFileSaved: Boolean = false) {
 
   def generateDocument(): Unit =
     (singleTableData, conjugations) match {
@@ -30,7 +37,7 @@ case class SaveFileRequest(
     }
 
   private def generateExampleDocument(singleTableData: SingleTableData): Unit = {
-    val value = toDataFileYaml(DataFileKind.Example, toExampleDataJson(singleTableData))
+    val value = toDataFileYaml(DataFileKind.Example, toExampleDataJson(ExampleData(Some(singleTableData.examples))))
     val backupFilePath = toBackupFile(path)
     Files.writeString(backupFilePath, value, StandardCharsets.UTF_8)
     toExampleData(backupFilePath)

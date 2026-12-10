@@ -49,3 +49,5 @@ case class NestedTableData(tag: String, unbreakable: Boolean, tables: Seq[TableD
 
   lazy val columnDeclaration: String = tables.indices.map(_ => "^.^1").mkString(",")
 }
+
+case class ExampleData(examples: Option[Seq[TableData]] = None, nested: Option[Seq[NestedTableData]] = None)

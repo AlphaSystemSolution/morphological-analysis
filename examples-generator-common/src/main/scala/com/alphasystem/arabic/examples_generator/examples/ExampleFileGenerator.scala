@@ -12,9 +12,9 @@ import scala.jdk.CollectionConverters.*
 object ExampleFileGenerator {
 
   private[examples] def buildTable(
-                                    singleTableData: SingleTableData,
-                                    nestedTable: Boolean = false,
-                                    attributes: String
+    singleTableData: SingleTableData,
+    nestedTable: Boolean = false,
+    attributes: String
   ): Seq[String] = {
     val tableRequests = singleTableData.examples
     val buffer = ListBuffer[String]()
@@ -44,9 +44,9 @@ object ExampleFileGenerator {
     s"// Row ${index + 1}" +: rowData.columns.map(ColumnGenerator.buildColumn(separator)) :+ ""
 
   def generateDocument(
-                        singleTableData: SingleTableData,
-                        destPath: Path,
-                        nestedTable: Boolean = false
+    singleTableData: SingleTableData,
+    destPath: Path,
+    nestedTable: Boolean = false
   ): Path = {
     val attributes = asciidoc.loadAttributes(destPath.getParent)
     Files.write(destPath, buildTable(singleTableData, nestedTable, attributes).asJava)
