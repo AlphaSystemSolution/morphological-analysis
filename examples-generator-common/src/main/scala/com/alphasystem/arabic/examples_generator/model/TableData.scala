@@ -39,4 +39,13 @@ object RowData {
 
 case class ExampleData(examples: Seq[TableData])
 
-case class NestedTableData(tables: Seq[ExampleData])
+object ExampleData {
+  def apply(tableData: TableData): ExampleData = ExampleData(Seq(tableData))
+}
+
+case class NestedTableData(tag: String, unbreakable: Boolean, tables: Seq[TableData]) {
+  require(tag.nonEmpty, "Tag cannot be empty string")
+  require(tables.nonEmpty && tables.length > 1, "Tables cannot be empty")
+
+  lazy val columnDeclaration: String = tables.indices.map(_ => "^.^1").mkString(",")
+}
