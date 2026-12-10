@@ -17,12 +17,13 @@ object ExampleFileGenerator {
     attributes: String
   ): Seq[String] = {
     val tableRequests = exampleData.examples
-    val buffer = ListBuffer(attributes)
+    val buffer = ListBuffer[String]()
+    if attributes.nonEmpty then buffer.addOne(attributes)
     tableRequests.foreach { tableData =>
       val separator = if nestedTable then "!" else "|"
       val tableProperties = tableData.tableProperties
       val tag = tableProperties.tag
-      buffer.addOne(s"// tag::$tag[]")
+      if tag.nonEmpty then buffer.addOne(s"// tag::$tag[]")
       tableProperties.role.foreach(role => buffer.addOne(s"[.$role]"))
       buffer.addOne(tableData.tableDeceleration(separator)).addOne(s"$separator===").addOne("")
       tableData
@@ -32,7 +33,9 @@ object ExampleFileGenerator {
           buildRow(separator)(row, index)
         }
         .foreach(buffer.addAll)
-      buffer.addOne(s"$separator===").addOne(s"// end::$tag[]").addOne("")
+      buffer.addOne(s"$separator===")
+      if tag.nonEmpty then buffer.addOne(s"// end::$tag[]")
+      buffer.addOne("")
     }
     buffer.toSeq
   }
