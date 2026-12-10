@@ -32,7 +32,7 @@ class ColumnGeneratorSpec extends FunSuite {
       "ColumnGenerator: should build ArabicSmall column",
       ColumnData(id = id, `type` = ColumnType.ArabicSmall, text = defaultText),
       "|",
-      s"|[arabicSmall]#$defaultText#"
+      s"|[arabicSmallGray]#$defaultText#"
     ),
     (
       "ColumnGenerator: should build ArabicTableCaption column",
