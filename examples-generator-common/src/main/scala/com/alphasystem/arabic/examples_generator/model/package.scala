@@ -2,6 +2,7 @@ package com.alphasystem
 package arabic
 package examples_generator
 
+import arabic.utils.ScriptType
 import io.circe.{ Decoder, Encoder, HCursor, Json }
 import io.circe.generic.auto.*
 import io.circe.syntax.*
@@ -62,6 +63,15 @@ package object model {
   given ColorDecoder: Decoder[Color] =
     (c: HCursor) =>
       Try(Color.valueOf(c.value.asString.get)) match
+        case Failure(ex)    => exceptionToDecodingFailure(ex, c)
+        case Success(value) => Right(value)
+
+  given ScriptTypeEncoder: Encoder[ScriptType] =
+    (a: ScriptType) => Json.fromString(a.name)
+
+  given ScriptTypeDecoder: Decoder[ScriptType] =
+    (c: HCursor) =>
+      Try(ScriptType.valueOf(c.value.asString.get)) match
         case Failure(ex)    => exceptionToDecodingFailure(ex, c)
         case Success(value) => Right(value)
 

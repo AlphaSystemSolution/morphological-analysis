@@ -60,7 +60,8 @@ class RootInfoEditorView extends Control {
     if Option(nv).isDefined then conjugationInput = conjugationInput.copy(namedTemplate = nv)
   )
   translationProperty.onChange((_, _, nv) =>
-    if Option(nv).isDefined && nv.nonEmpty then conjugationInput = conjugationInput.copy(translation = Some(nv))
+    if Option(nv).isDefined then
+      conjugationInput = conjugationInput.copy(translation = Option(nv.trim).filter(_.nonEmpty))
   )
   skipRuleProcessingProperty.onChange((_, _, nv) =>
     if Option(nv).isDefined then
