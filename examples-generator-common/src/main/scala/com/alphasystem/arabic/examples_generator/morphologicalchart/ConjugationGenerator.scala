@@ -88,7 +88,7 @@ class ConjugationGenerator(
     lazy val maybeLeftConjugationGroup =
       left.map(doConjugation).flatMap(_.detailedConjugation).flatMap(dc => getConjugation(leftTerm, dc))
     lazy val maybeRightConjugationGroup =
-      right.map(doConjugation).flatMap(_.detailedConjugation).flatMap(dc => getConjugation(leftTerm, dc))
+      right.map(doConjugation).flatMap(_.detailedConjugation).flatMap(dc => getConjugation(rightTerm, dc))
 
     leftTerm match {
       case PastTense | PresentTense | PresentTenseJussive | PastPassiveTense | PresentPassiveTense |

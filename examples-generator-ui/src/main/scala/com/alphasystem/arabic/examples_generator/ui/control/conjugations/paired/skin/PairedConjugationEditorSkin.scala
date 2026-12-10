@@ -32,6 +32,18 @@ private class PairedConjugationEditorSkin(control: PairedConjugationEditorView)
   settingsView.labelColumnWidthProperty <== sharedLabelWidth
 
   private var loadingSelectors = false
+  private var loadingSettings = false
+
+  private def loadSettings(): Unit =
+    if Option(control.pairedConjugation).isDefined then {
+      loadingSettings = true
+      try {
+        settingsView.settings = control.pairedConjugation.settings
+        Option(control.firstConjugationRequest).foreach(r =>
+          settingsView.morphologicalTermType = r.morphologicalTermType
+        )
+      } finally loadingSettings = false
+    }
 
   private def loadSelector(selector: ConjugationTermSelectorView, request: ConjugationRequest): Unit =
     if Option(request).isDefined then {
@@ -46,8 +58,13 @@ private class PairedConjugationEditorSkin(control: PairedConjugationEditorView)
       if Option(nv).isDefined then {
         loadSelector(firstConjugationTermSelectorView, nv)
         secondConjugationTermSelectorView.otherMorphologicalTermType = Some(nv.morphologicalTermType)
+        settingsView.morphologicalTermType = nv.morphologicalTermType
       }
     })
+  control.pairedConjugationProperty.onChange((_, _, _) => loadSettings())
+  settingsView
+    .settingsProperty
+    .onChange((_, _, nv) => if !loadingSettings && Option(nv).isDefined then control.updateSettings(nv))
   control
     .secondConjugationRequestPropertyWrapper
     .onChange((_, _, nv) => loadSelector(secondConjugationTermSelectorView, nv))
@@ -66,6 +83,7 @@ private class PairedConjugationEditorSkin(control: PairedConjugationEditorView)
   secondConjugationTermSelectorView.otherMorphologicalTermType =
     Option(control.firstConjugationRequest).map(_.morphologicalTermType)
   loadSelector(secondConjugationTermSelectorView, control.secondConjugationRequest)
+  loadSettings()
 
   private val gridPane = new GridPane {
     hgap = DefaultGap
