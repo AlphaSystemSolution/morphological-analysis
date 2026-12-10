@@ -17,7 +17,19 @@ import arabic.examples_generator.morphologicalchart.{
   SingleConjugation,
   fromConjugations
 }
+import com.alphasystem.arabic.examples_generator.examples.NestedTableGenerator
+import com.alphasystem.arabic.examples_generator.model.ColumnType.Other
+import com.alphasystem.arabic.examples_generator.model.{
+  ColumnData,
+  NestedTableData,
+  RowData,
+  TableColumnInfo,
+  TableData,
+  TableProperties
+}
 import munit.FunSuite
+
+import java.util.UUID
 
 class ToolsTest extends FunSuite {
 
@@ -91,6 +103,18 @@ class ToolsTest extends FunSuite {
     )
 
     println(fromConjugations(conjugations))
+  }
+
+  test("NestedTable".ignore) {
+    def createColumns = (0 until 3).map(_ => TableColumnInfo(UUID.randomUUID(), width = 50))
+    def createColumnData = ColumnData(UUID.randomUUID(), Other, "{nbsp}")
+    def createRow = RowData(UUID.randomUUID(), Seq(createColumnData, createColumnData, createColumnData))
+    def createTable =
+      TableData(UUID.randomUUID(), TableProperties("", createColumns), Seq(createRow, createRow, createRow))
+
+    val nestedTableData = NestedTableData("test", true, Seq(createTable, createTable, createTable))
+    val data = NestedTableGenerator.buildTable(nestedTableData, "").mkString(System.lineSeparator())
+    println(data)
   }
 
   test("search".ignore) {
