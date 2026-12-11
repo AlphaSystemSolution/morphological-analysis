@@ -72,6 +72,13 @@ object ExamplesGeneratorApp extends JFXApp3 {
     contentText = "Please select the type of file you want to create"
   }
 
+  private lazy val examplesTableTypes = Seq("Single", "Nested")
+  private lazy val exampleChoiceDialog = new ChoiceDialog[String](examplesTableTypes.head, examplesTableTypes) {
+    title = "Example Table Type"
+    headerText = "Please select the type of table you want to create"
+    contentText = "Please select the type of table you want to create"
+  }
+
   override def start(): Unit = {
     stage = new JFXApp3.PrimaryStage {
       title = "Examples Generator"
@@ -268,7 +275,7 @@ object ExamplesGeneratorApp extends JFXApp3 {
     newFileChoiceDialog.selectedItem = fileChoices.head
     newFileChoiceDialog.showAndWait() match {
       case Some(value) =>
-        if value == "Example" then addTableAction(true)
+        if value == "Example" then selectExampleTableType()
         else mainContent.action = Action.NewConjugationFile
       case None => // do nothing
     }
@@ -352,6 +359,16 @@ object ExamplesGeneratorApp extends JFXApp3 {
   private def selectFile(maybePath: Option[Path]) = {
     val file = fileChooser.showSaveDialog(JFXApp3.Stage)
     if Option(file).isDefined then Option(file.toPath) else None
+  }
+
+  private def selectExampleTableType(): Unit = {
+    exampleChoiceDialog.selectedItem = examplesTableTypes.head
+    exampleChoiceDialog.showAndWait() match {
+      case Some(value) =>
+        if value == examplesTableTypes.head then addTableAction(true)
+        else println("TODO")
+      case None => // do nothing
+    }
   }
 
   private def addTableAction(): Unit = addTableAction(false)
