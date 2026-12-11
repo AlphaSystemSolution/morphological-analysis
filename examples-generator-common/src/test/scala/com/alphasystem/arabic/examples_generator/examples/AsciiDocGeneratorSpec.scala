@@ -15,64 +15,76 @@ class AsciiDocGeneratorSpec extends FunSuite {
   private val separatorValue = (separator: String) => if separator == "!" then s""", separator="$separator"""" else ""
   private val testAttributes = "attributes"
 
-  private val emptyTableData = {
-    val exampleData = SingleTableData(
-      Seq(
-        TableData(
+  private def tableData(tag: String) = TableData(
+    id = id,
+    tableProperties = TableProperties(
+      tag = tag,
+      columns = Seq(
+        TableColumnInfo(
           id = id,
-          tableProperties = TableProperties(
-            tag = "test",
-            columns = Seq(
-              TableColumnInfo(
-                id = id,
-                width = 25,
-                horizontalAlignment = HorizontalAlignment.Left,
-                verticalAlignment = VerticalAlignment.Center
-              ),
-              TableColumnInfo(
-                id = id,
-                width = 20,
-                horizontalAlignment = HorizontalAlignment.Right,
-                verticalAlignment = VerticalAlignment.Top
-              ),
-              TableColumnInfo(
-                id = id,
-                width = 55,
-                horizontalAlignment = HorizontalAlignment.Center,
-                verticalAlignment = VerticalAlignment.Bottom
-              )
-            ),
-            frame = Frame.All,
-            grid = Grid.All
-          )
+          width = 25,
+          horizontalAlignment = HorizontalAlignment.Left,
+          verticalAlignment = VerticalAlignment.Center
+        ),
+        TableColumnInfo(
+          id = id,
+          width = 20,
+          horizontalAlignment = HorizontalAlignment.Right,
+          verticalAlignment = VerticalAlignment.Top
+        ),
+        TableColumnInfo(
+          id = id,
+          width = 55,
+          horizontalAlignment = HorizontalAlignment.Center,
+          verticalAlignment = VerticalAlignment.Bottom
         )
-      )
+      ),
+      frame = Frame.All,
+      grid = Grid.All
     )
+  )
 
-    val expected = (separator: String) =>
-      Seq(
-        testAttributes,
-        "// tag::test[]",
-        s"""[cols="<.^25%,>.<20%,^.>55%", align="center", halign="center", valign="center", frame="all", grid="all"${separatorValue(
-            separator
-          )}]""",
-        s"$separator===",
-        "",
-        s"$separator===",
-        "// end::test[]",
-        ""
-      )
-
+  private def expectedTable(tag: String, separator: String) =
     Seq(
-      ("DocumentGenerator: should generate table, default table", false, exampleData, expected("|")),
-      ("DocumentGenerator: should generate table, nested table", true, exampleData, expected("!"))
+      s"// tag::$tag[]",
+      s"""[cols="<.^25%,>.<20%,^.>55%", align="center", halign="center", valign="center", frame="all", grid="all"${separatorValue(
+          separator
+        )}]""",
+      s"$separator===",
+      "",
+      s"$separator===",
+      s"// end::$tag[]",
+      ""
     )
-  }
 
-  emptyTableData.foreach { case (name, nested, exampleData, expected) =>
+  private val singleExampleData = ExampleData(examples = Some(Seq(tableData("test"))))
+
+  private val nestedExampleData =
+    ExampleData(nested = Some(Seq(NestedTableData("nested", false, Seq(tableData("first"), tableData("second"))))))
+
+  private def expectedNested =
+    Seq(
+      "// tag::nested[]",
+      "[.MultiColumnNestedTable]",
+      """[cols="^.^1,^.^1", align="center", halign="center", valign="center"]""",
+      "|===",
+      "",
+      "a|"
+    ) ++
+      expectedTable("first", "!") ++ expectedTable("second", "!") ++ Seq("|===", "// end::nested[]", "")
+
+  private val tableTestData = Seq(
+    (
+      "DocumentGenerator: should generate table, default table",
+      singleExampleData,
+      testAttributes +: expectedTable("test", "|")
+    ),
+    ("DocumentGenerator: should generate table, nested table", nestedExampleData, testAttributes +: expectedNested)
+  )
+
+  tableTestData.foreach { case (name, exampleData, expected) =>
     test(name) {
-      val obtained = ExampleFileGenerator.buildTable(exampleData, nested, testAttributes)
-      assertEquals(obtained, expected)
+      assertEquals(ExampleFileGenerator.buildTable(exampleData, testAttributes), expected)
     }
   }
 
@@ -122,70 +134,24 @@ class AsciiDocGeneratorSpec extends FunSuite {
     }
   }
 
-  private val generateDocumentData = {
-    val exampleData = SingleTableData(
-      Seq(
-        TableData(
-          id = id,
-          tableProperties = TableProperties(
-            tag = "test",
-            columns = Seq(
-              TableColumnInfo(
-                id = id,
-                width = 25,
-                horizontalAlignment = HorizontalAlignment.Left,
-                verticalAlignment = VerticalAlignment.Center
-              ),
-              TableColumnInfo(
-                id = id,
-                width = 20,
-                horizontalAlignment = HorizontalAlignment.Right,
-                verticalAlignment = VerticalAlignment.Top
-              ),
-              TableColumnInfo(
-                id = id,
-                width = 55,
-                horizontalAlignment = HorizontalAlignment.Center,
-                verticalAlignment = VerticalAlignment.Bottom
-              )
-            ),
-            frame = Frame.All,
-            grid = Grid.All
-          )
-        )
-      )
-    )
+  private val generateDocumentData = Seq(
+    (
+      "DocumentGenerator: should generate document, default table",
+      singleExampleData,
+      (a: String) => a +: expectedTable("test", "|")
+    ),
+    ("DocumentGenerator: should generate document, nested table", nestedExampleData, (a: String) => a +: expectedNested)
+  )
 
-    val expected = (separator: String, attributes: String) =>
-      Seq(
-        attributes,
-        "// tag::test[]",
-        s"""[cols="<.^25%,>.<20%,^.>55%", align="center", halign="center", valign="center", frame="all", grid="all"${separatorValue(
-            separator
-          )}]""",
-        s"$separator===",
-        "",
-        s"$separator===",
-        "// end::test[]",
-        ""
-      ).mkString("", System.lineSeparator(), System.lineSeparator())
-
-    Seq(
-      ("DocumentGenerator: should generate document, default table", false, exampleData, expected),
-      ("DocumentGenerator: should generate document, nested table", true, exampleData, expected)
-    )
-  }
-
-  generateDocumentData.foreach { case (name, nested, exampleData, expected) =>
+  generateDocumentData.foreach { case (name, exampleData, expected) =>
     test(name) {
       val destPath = Files.createTempFile("generate-document", ".adoc")
       try {
-        val obtainedPath = ExampleFileGenerator.generateDocument(exampleData, destPath, nested)
+        val obtainedPath = ExampleFileGenerator.generateDocument(exampleData, destPath)
         assertEquals(obtainedPath, destPath)
         val obtained = Files.readString(destPath)
-        val separator = if nested then "!" else "|"
         val attributes = asciidoc.loadAttributes(destPath.getParent)
-        assertEquals(obtained, expected(separator, attributes))
+        assertEquals(obtained, expected(attributes).mkString("", System.lineSeparator(), System.lineSeparator()))
       } finally {
         Files.deleteIfExists(destPath)
         Files.deleteIfExists(destPath.resolveSibling(".attributes.txt"))
