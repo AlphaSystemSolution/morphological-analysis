@@ -24,7 +24,7 @@ class ExampleFileGeneratorSkin private (control: ExampleFileGeneratorView)
     extends SkinBase[ExampleFileGeneratorView](control) {
 
   private val columnEditorDialog = ColumnEditorDialog()
-  private val tablePropertiesEditorDialog = TablePropertiesEditorDialog()
+  private val tablePropertiesEditorDialog = TablePropertiesEditorDialog(true)
   private val singleTableTagComboBox = ComboBox[String](control.singleTableTagsProperty)
 
   singleTableTagComboBox

@@ -37,7 +37,7 @@ import scala.util.{ Failure, Success, Try }
 object ExamplesGeneratorApp extends JFXApp3 {
 
   private val logger = LoggerFactory.getLogger(getClass)
-  private lazy val tablePropertiesEditorDialog = TablePropertiesEditorDialog()
+  private lazy val tablePropertiesEditorDialog = TablePropertiesEditorDialog(true)
   private lazy val columnEditorDialog = ColumnEditorDialog()
   private lazy val singleConjugationEditorDialog = SingleConjugationEditorDialog()
   private lazy val pairedConjugationEditorDialog = PairedConjugationEditorDialog()

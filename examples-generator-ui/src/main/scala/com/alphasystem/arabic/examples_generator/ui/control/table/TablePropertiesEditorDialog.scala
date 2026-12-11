@@ -11,9 +11,9 @@ import scalafx.application.JFXApp3
 import scalafx.scene.control.ButtonBar.ButtonData
 import scalafx.scene.control.{ ButtonType, Dialog }
 
-class TablePropertiesEditorDialog extends Dialog[Option[TableProperties]] {
+class TablePropertiesEditorDialog(singleTableType: Boolean) extends Dialog[Option[TableProperties]] {
 
-  private val dialogContent = TablePropertiesEditorView()
+  private val dialogContent = TablePropertiesEditorView(singleTableType)
   private val okButtonType = new ButtonType("OK", ButtonData.OKDone)
 
   initOwner(JFXApp3.Stage)
@@ -33,3 +33,7 @@ class TablePropertiesEditorDialog extends Dialog[Option[TableProperties]] {
 
   def reset(): Unit = dialogContent.reset()
 }
+
+object TablePropertiesEditorDialog {
+  def apply(singleTableType: Boolean): TablePropertiesEditorDialog = new TablePropertiesEditorDialog(singleTableType)
+} 
