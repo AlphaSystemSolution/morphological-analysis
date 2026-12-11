@@ -30,14 +30,14 @@ class ExampleFileGeneratorView extends Control {
   private val selectedColumnPropertyWrapper = new ReadOnlyObjectWrapper[ColumnData](this, "selectedColumn")
   private val dirtyPropertyWrapper = new ReadOnlyBooleanWrapper(this, "dirty", false)
   private[file] val actionProperty = ObjectProperty[Action](this, "action")
-  private[file] val tableTagsProperty = new ObservableBuffer[String]()
+  private[file] val singleTableTagsProperty = new ObservableBuffer[String]()
 
   private var tableBuilder: Option[TableBuilder] = None
 
   exampleRequest = null
   exampleRequestProperty.onChange((_, _, nv) => {
     val tags = nv.flatMap(_.exampleData.examples).getOrElse(Seq.empty).map(_.tag)
-    if tableTagsProperty.toSeq != tags then tableTagsProperty.setAll(tags*)
+    if singleTableTagsProperty.toSeq != tags then singleTableTagsProperty.setAll(tags*)
   })
   actionProperty.onChange((_, _, nv) => {
     nv match {

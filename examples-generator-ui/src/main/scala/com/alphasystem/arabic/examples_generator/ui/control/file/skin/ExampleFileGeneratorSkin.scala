@@ -25,9 +25,9 @@ class ExampleFileGeneratorSkin private (control: ExampleFileGeneratorView)
 
   private val columnEditorDialog = ColumnEditorDialog()
   private val tablePropertiesEditorDialog = TablePropertiesEditorDialog()
-  private val tableTagComboBox = ComboBox[String](control.tableTagsProperty)
+  private val singleTableTagComboBox = ComboBox[String](control.singleTableTagsProperty)
 
-  tableTagComboBox
+  singleTableTagComboBox
     .getSelectionModel
     .selectedItemProperty()
     .onChange { (_, _, newTag) =>
@@ -43,8 +43,8 @@ class ExampleFileGeneratorSkin private (control: ExampleFileGeneratorView)
 
   control.selectedTableProperty.onChange { (_, _, nv) =>
     Option(nv).foreach { table =>
-      val sameTag = tableTagComboBox.getSelectionModel.getSelectedItem == table.tag
-      tableTagComboBox.getSelectionModel.select(table.tag)
+      val sameTag = singleTableTagComboBox.getSelectionModel.getSelectedItem == table.tag
+      singleTableTagComboBox.getSelectionModel.select(table.tag)
       if sameTag then updateContent(table.tag)
     }
   }
@@ -87,7 +87,7 @@ class ExampleFileGeneratorSkin private (control: ExampleFileGeneratorView)
     new HBox() {
       spacing = DefaultGap
       alignment = Pos.CenterLeft
-      children = Seq(createLabel("Tags:"), tableTagComboBox)
+      children = Seq(createLabel("Single Table Tags:"), singleTableTagComboBox)
     }
 
   private lazy val propertiesGridContainer = new VBox {
@@ -120,7 +120,7 @@ class ExampleFileGeneratorSkin private (control: ExampleFileGeneratorView)
 
   getChildren.addAll(mainPanel)
 
-  Option(tableTagComboBox.getSelectionModel.getSelectedItem).foreach(updateContent)
+  Option(singleTableTagComboBox.getSelectionModel.getSelectedItem).foreach(updateContent)
 
   private def updateContent(tag: String): Unit = {
     control.tableData.find(_.tag == tag) match {
