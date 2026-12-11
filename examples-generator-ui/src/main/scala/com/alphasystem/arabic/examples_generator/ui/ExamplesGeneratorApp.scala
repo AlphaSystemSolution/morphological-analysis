@@ -14,7 +14,7 @@ import examples_generator.morphologicalchart.{ PairedConjugation, SingleConjugat
 import ui.control.conjugations.single.SingleConjugationEditorDialog
 import ui.control.examples_view.ExamplesView
 import ui.model.{ Action, FileType, InsertPosition, SaveFileRequest }
-import examples_generator.model.{ ColumnData, DataFile, SingleTableData, TableData, TableProperties, readDataFile }
+import examples_generator.model.{ ColumnData, DataFile, TableData, TableProperties, readDataFile }
 import de.jensd.fx.glyphs.fontawesome.{ FontAwesomeIcon, FontAwesomeIconView }
 import de.jensd.fx.glyphs.materialdesignicons.{ MaterialDesignIcon, MaterialDesignIconView }
 import org.slf4j.LoggerFactory

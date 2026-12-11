@@ -7,7 +7,7 @@ package examples_view
 package skin
 
 import arabic.fx.ui.util.EmDash
-import examples_generator.model.{ ExampleData, SingleTableData }
+import examples_generator.model.ExampleData
 import examples_generator.morphologicalchart.Conjugations
 import control.conjugations.ConjugationsFileGeneratorView
 import control.file.ExampleFileGeneratorView

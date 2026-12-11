@@ -3,7 +3,7 @@ package arabic
 package examples_generator
 package examples
 
-import examples_generator.model.{ ExampleData, NestedTableData, RowData, SingleTableData, TableData }
+import examples_generator.model.{ ExampleData, NestedTableData, RowData, TableData }
 
 import java.nio.file.{ Files, Path }
 import scala.collection.mutable.ListBuffer
@@ -58,12 +58,6 @@ object ExampleFileGenerator {
     buffer.addOne("|===").addOne(s"// end::$tag[]").addOne("")
     buffer.toSeq
   }
-
-  private[examples] def buildTable(
-    singleTableData: SingleTableData,
-    nestedTable: Boolean = false,
-    attributes: String
-  ): Seq[String] = buildSingleTables(singleTableData.examples, nestedTable)
 
   private[examples] def buildRow(separator: String)(rowData: RowData, index: Int): Seq[String] =
     s"// Row ${index + 1}" +: rowData.columns.map(ColumnGenerator.buildColumn(separator)) :+ ""

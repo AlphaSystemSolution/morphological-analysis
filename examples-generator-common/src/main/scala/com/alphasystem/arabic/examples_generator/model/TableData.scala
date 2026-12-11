@@ -37,12 +37,6 @@ object RowData {
     new RowData(UUID.randomUUID(), Seq(ColumnData(UUID.randomUUID(), ColumnType.Other, "{nbsp}")))
 }
 
-case class SingleTableData(examples: Seq[TableData])
-
-object SingleTableData {
-  def apply(tableData: TableData): SingleTableData = SingleTableData(Seq(tableData))
-}
-
 case class NestedTableData(tag: String, unbreakable: Boolean, tables: Seq[TableData]) {
   require(tag.nonEmpty, "Tag cannot be empty string")
   require(tables.nonEmpty && tables.length > 1, "Tables cannot be empty")
