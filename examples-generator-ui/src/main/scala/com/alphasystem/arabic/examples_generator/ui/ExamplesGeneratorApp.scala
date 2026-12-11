@@ -37,7 +37,8 @@ import scala.util.{ Failure, Success, Try }
 object ExamplesGeneratorApp extends JFXApp3 {
 
   private val logger = LoggerFactory.getLogger(getClass)
-  private lazy val tablePropertiesEditorDialog = TablePropertiesEditorDialog(true)
+  private lazy val singleTablePropertiesEditorDialog = TablePropertiesEditorDialog(true)
+  private lazy val nestedTablePropertiesEditorDialog = TablePropertiesEditorDialog(false)
   private lazy val columnEditorDialog = ColumnEditorDialog()
   private lazy val singleConjugationEditorDialog = SingleConjugationEditorDialog()
   private lazy val pairedConjugationEditorDialog = PairedConjugationEditorDialog()
@@ -173,7 +174,7 @@ object ExamplesGeneratorApp extends JFXApp3 {
     val button = createToolBarButton(
       icon = new MaterialDesignIconView(MaterialDesignIcon.TABLE, DefaultIconSize),
       tooltipText = "Create new table",
-      action = addTableAction
+      action = addSingleTableAction // TODO:
     )
     button.disableProperty().bind(mainContent.hasSelectedTableProperty.not)
     button
@@ -365,21 +366,34 @@ object ExamplesGeneratorApp extends JFXApp3 {
     exampleChoiceDialog.selectedItem = examplesTableTypes.head
     exampleChoiceDialog.showAndWait() match {
       case Some(value) =>
-        if value == examplesTableTypes.head then addTableAction(true)
-        else println("TODO")
+        if value == examplesTableTypes.head then addSingleTableAction(true)
+        else addNestedTableAction(true)
       case None => // do nothing
     }
   }
 
-  private def addTableAction(): Unit = addTableAction(false)
+  private def addSingleTableAction(): Unit = addSingleTableAction(false)
 
-  private def addTableAction(newFile: Boolean): Unit = {
-    tablePropertiesEditorDialog.reset()
-    tablePropertiesEditorDialog.showAndWait() match {
+  private def addSingleTableAction(newFile: Boolean): Unit = {
+    singleTablePropertiesEditorDialog.reset()
+    singleTablePropertiesEditorDialog.showAndWait() match {
       case Some(Some(tableProperties: TableProperties)) =>
         val tableData = TableData(UUID.randomUUID(), tableProperties)
         if newFile then mainContent.action = Action.NewExampleFile(tableData)
         else mainContent.action = Action.AddTable(tableData)
+      case _ => // do nothing
+    }
+  }
+
+  private def addNestedTableAction(): Unit = addNestedTableAction(false)
+
+  private def addNestedTableAction(newFile: Boolean): Unit = {
+    nestedTablePropertiesEditorDialog.reset()
+    nestedTablePropertiesEditorDialog.showAndWait() match {
+      case Some(Some(tableProperties: TableProperties)) =>
+        println(tableProperties)
+      /*if newFile then mainContent.action = Action.NewExampleFile(tableData)
+        else mainContent.action = Action.AddTable(tableData)*/
       case _ => // do nothing
     }
   }

@@ -36,4 +36,4 @@ class TablePropertiesEditorDialog(singleTableType: Boolean) extends Dialog[Optio
 
 object TablePropertiesEditorDialog {
   def apply(singleTableType: Boolean): TablePropertiesEditorDialog = new TablePropertiesEditorDialog(singleTableType)
-} 
+}

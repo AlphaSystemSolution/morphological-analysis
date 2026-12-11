@@ -7,15 +7,15 @@ package table
 package skin
 
 import arabic.fx.ui.util.*
-import examples_generator.model.{Frame, Grid, HorizontalAlignment, TableColumnInfo, VerticalAlignment}
+import examples_generator.model.{ Frame, Grid, HorizontalAlignment, TableColumnInfo, VerticalAlignment }
 import javafx.scene.control.SkinBase
 import org.controlsfx.control.ToggleSwitch
 import scalafx.Includes.*
 import scalafx.collections.ObservableBuffer
-import scalafx.geometry.{Orientation, Pos}
+import scalafx.geometry.{ Orientation, Pos }
 import scalafx.scene.control.SelectionMode.Single
-import scalafx.scene.control.{Button, ComboBox, ListView, Separator, TextField}
-import scalafx.scene.layout.{BorderPane, GridPane}
+import scalafx.scene.control.{ Button, ComboBox, ListView, Separator, TextField }
+import scalafx.scene.layout.{ BorderPane, GridPane }
 
 import java.util.UUID
 import scala.util.Try

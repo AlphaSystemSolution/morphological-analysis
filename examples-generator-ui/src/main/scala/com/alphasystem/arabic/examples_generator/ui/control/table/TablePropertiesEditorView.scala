@@ -5,10 +5,24 @@ package ui
 package control
 package table
 
-import examples_generator.model.{Frame, Grid, HorizontalAlignment, TableColumnInfo, TableProperties, VerticalAlignment}
-import javafx.scene.control.{Control, Skin}
-import scalafx.beans.binding.Bindings
-import scalafx.beans.property.{BooleanProperty, IntegerProperty, ObjectProperty, ReadOnlyBooleanProperty, ReadOnlyBooleanWrapper, StringProperty}
+import examples_generator.model.{
+  Frame,
+  Grid,
+  HorizontalAlignment,
+  TableColumnInfo,
+  TableProperties,
+  VerticalAlignment
+}
+import javafx.scene.control.{ Control, Skin }
+import scalafx.beans.binding.{ Bindings, BooleanBinding }
+import scalafx.beans.property.{
+  BooleanProperty,
+  IntegerProperty,
+  ObjectProperty,
+  ReadOnlyBooleanProperty,
+  ReadOnlyBooleanWrapper,
+  StringProperty
+}
 import scalafx.collections.ObservableBuffer
 
 import scala.util.Try
@@ -30,9 +44,7 @@ class TablePropertiesEditorView(val singleTableType: Boolean) extends Control {
 
   setSkin(createDefaultSkin())
   reset()
-  enableWrapperProperty.bind(
-    tagProperty.isNotEmpty.and(Bindings.createBooleanBinding(() => columnInfosProperty.nonEmpty, columnInfosProperty))
-  )
+  initEnableProperty
 
   def tag: String = tagProperty.value
   private[table] def tag_=(value: String): Unit = tagProperty.value = value
@@ -102,6 +114,19 @@ class TablePropertiesEditorView(val singleTableType: Boolean) extends Control {
     horizontalAlignment = HorizontalAlignment.Center
     verticalAlignment = VerticalAlignment.Center
     columnInfosProperty.clear()
+  }
+
+  private lazy val initEnableProperty: Unit = {
+    val tableTypeProperty = Bindings.createBooleanBinding(() => singleTableType)
+    val columnInfoBinding = Bindings.createBooleanBinding(() => columnInfosProperty.nonEmpty, columnInfosProperty)
+    val singleTableBinding = tagProperty.isNotEmpty.and(tableTypeProperty).and(columnInfoBinding)
+    val nestedTableBinding =
+      tagProperty
+        .isNotEmpty
+        .and(tableTypeProperty.not())
+        .and(numOfInnerTablesProperty.isNotEmpty)
+        .and(columnInfoBinding)
+    enableWrapperProperty.bind(singleTableBinding.or(nestedTableBinding))
   }
 
   override def createDefaultSkin(): Skin[?] = skin.TablePropertiesEditorSkin(this)
