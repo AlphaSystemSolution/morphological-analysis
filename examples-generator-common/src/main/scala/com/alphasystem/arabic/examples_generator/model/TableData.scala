@@ -44,4 +44,21 @@ case class NestedTableData(tag: String, unbreakable: Boolean, tables: Seq[TableD
   lazy val columnDeclaration: String = tables.indices.map(_ => "^.^1").mkString(",")
 }
 
+object NestedTableData {
+  def apply(tableProperties: TableProperties): NestedTableData = {
+    val numOfInnerTables = tableProperties.numOfInnerTables.getOrElse(0)
+    val tables =
+      (0 until numOfInnerTables).map(_ =>
+        TableData(
+          id = UUID.randomUUID(),
+          tableProperties = TableProperties(
+            tag = "",
+            columns = tableProperties.columns
+          )
+        )
+      )
+    NestedTableData(tableProperties.tag, tableProperties.unbreakable.getOrElse(false), tables)
+  }
+}
+
 case class ExampleData(examples: Option[Seq[TableData]] = None, nested: Option[Seq[NestedTableData]] = None)
