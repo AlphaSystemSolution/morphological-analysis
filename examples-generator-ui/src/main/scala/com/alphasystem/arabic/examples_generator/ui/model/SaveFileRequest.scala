@@ -5,14 +5,7 @@ package ui
 package model
 
 import examples_generator.examples.ExampleFileGenerator
-import examples_generator.model.{
-  DataFileKind,
-  ExampleData,
-  SingleTableData,
-  toDataFileYaml,
-  toExampleData,
-  toExampleDataJson
-}
+import examples_generator.model.{ DataFileKind, ExampleData, toDataFileYaml, toExampleData, toExampleDataJson }
 import examples_generator.morphologicalchart.{
   Conjugations,
   ConjugationsFileGenerator,
@@ -42,10 +35,7 @@ case class SaveFileRequest(
     Files.writeString(backupFilePath, value, StandardCharsets.UTF_8)
     toExampleData(backupFilePath)
     Files.copy(backupFilePath, path, StandardCopyOption.REPLACE_EXISTING)
-    ExampleFileGenerator.generateDocument(
-      singleTableData = SingleTableData(exampleData.examples.getOrElse(Seq.empty)),
-      destPath = toAsciidocPath(path)
-    )
+    ExampleFileGenerator.generateDocument(exampleData = exampleData, destPath = toAsciidocPath(path))
   }
 
   private def generateConjugationDocument(conjugations: Conjugations): Unit = {
