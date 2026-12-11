@@ -6,14 +6,14 @@ package model
 
 import arabic.morphologicalengine.generator.model.ConjugationTemplate
 import examples_generator.morphologicalchart.{ Conjugations, PairedConjugation, SingleConjugation }
-import examples_generator.model.{ ColumnData, SingleTableData, TableData, TableProperties }
+import examples_generator.model.{ ColumnData, ExampleData, SingleTableData, TableData, TableProperties }
 
 import java.nio.file.Path
 import java.util.UUID
 
 enum Action {
   case NoAction extends Action
-  case OpenExampleFile(filePath: Path, singleTableData: SingleTableData) extends Action
+  case OpenExampleFile(filePath: Path, exampleData: ExampleData) extends Action
   case SaveExampleFile(exampleRequest: ExampleRequest) extends Action
   case NewExampleFile(tableData: TableData) extends Action
   case AddTable(tableData: TableData) extends Action

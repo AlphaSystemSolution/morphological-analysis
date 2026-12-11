@@ -6,7 +6,7 @@ package control
 package file
 
 import ui.model.{ Action, ExampleRequest, InsertPosition }
-import examples_generator.model.{ ColumnData, SingleTableData, RowData, TableData, TableProperties }
+import examples_generator.model.{ ColumnData, ExampleData, RowData, SingleTableData, TableData, TableProperties }
 import ui.utils.TableBuilder
 import javafx.scene.control.{ Control, Skin }
 import scalafx.beans.property.{
@@ -36,7 +36,7 @@ class ExampleFileGeneratorView extends Control {
 
   exampleRequest = null
   exampleRequestProperty.onChange((_, _, nv) => {
-    val tags = nv.map(_.singleTableData.examples).getOrElse(Seq.empty).map(_.tag)
+    val tags = nv.flatMap(_.exampleData.examples).getOrElse(Seq.empty).map(_.tag)
     if tableTagsProperty.toSeq != tags then tableTagsProperty.setAll(tags*)
   })
   actionProperty.onChange((_, _, nv) => {
@@ -57,9 +57,9 @@ class ExampleFileGeneratorView extends Control {
 
   def filePath: Option[Path] = exampleRequest.flatMap(_.path)
   def filePath_=(value: Path): Unit = exampleRequest =
-    ExampleRequest(Some(value), exampleRequest.map(_.singleTableData).getOrElse(SingleTableData(Seq.empty)))
+    exampleRequest.map(_.copy(path = Some(value))).getOrElse(ExampleRequest(None, ExampleData()))
 
-  def tableData: Seq[TableData] = exampleRequest.map(_.singleTableData.examples).getOrElse(Seq.empty)
+  def tableData: Seq[TableData] = exampleRequest.flatMap(_.exampleData.examples).getOrElse(Seq.empty)
 
   def exampleRequest: Option[ExampleRequest] = exampleRequestProperty.value
   def exampleRequest_=(value: ExampleRequest): Unit = exampleRequestProperty.value = Option(value)
@@ -90,23 +90,21 @@ class ExampleFileGeneratorView extends Control {
 
   def markClean(): Unit = dirtyPropertyWrapper.value = false
 
-  def addExampleData(singleTableData: SingleTableData): Unit = {
+  def addExampleData(exampleData: ExampleData): Unit = {
     tableBuilder = None
     val maybePath = exampleRequest.flatMap(_.path)
     exampleRequest = null
     selectedRowPropertyWrapper.value = null
     selectedColumnPropertyWrapper.value = null
     dirtyPropertyWrapper.value = true
-    val examples = singleTableData.examples
-    exampleRequest = ExampleRequest(maybePath, singleTableData)
-    if examples.nonEmpty then {
-      selectTable(examples.head.tag)
-    }
+    val examples = exampleData.examples.getOrElse(Seq.empty)
+    exampleRequest = ExampleRequest(maybePath, exampleData)
+    if examples.nonEmpty then selectTable(examples.head.tag)
   }
 
   def addTableData(value: TableData): Unit = {
     val maybePath = filePath
-    exampleRequest = ExampleRequest(maybePath, SingleTableData(tableData :+ value))
+    exampleRequest = ExampleRequest(maybePath, ExampleData(examples = Some(tableData :+ value)))
     dirtyPropertyWrapper.value = true
   }
 
@@ -114,7 +112,7 @@ class ExampleFileGeneratorView extends Control {
     val allData = ObservableBuffer.from(tableData)
     val index = allData.indexWhere(_.id == updatedTable.id, 0)
     if index > -1 then allData.update(index, updatedTable)
-    exampleRequest = ExampleRequest(filePath, SingleTableData(allData.toSeq))
+    exampleRequest = ExampleRequest(filePath, ExampleData(examples = Some(allData.toSeq)))
   }
 
   private def handleAddRow(position: InsertPosition): Unit = {

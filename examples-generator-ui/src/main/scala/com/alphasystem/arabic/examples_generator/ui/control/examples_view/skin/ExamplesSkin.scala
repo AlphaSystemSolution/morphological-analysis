@@ -7,7 +7,7 @@ package examples_view
 package skin
 
 import arabic.fx.ui.util.EmDash
-import examples_generator.model.SingleTableData
+import examples_generator.model.{ ExampleData, SingleTableData }
 import examples_generator.morphologicalchart.Conjugations
 import control.conjugations.ConjugationsFileGeneratorView
 import control.file.ExampleFileGeneratorView
@@ -61,7 +61,7 @@ class ExamplesSkin private (control: ExamplesView) extends SkinBase[ExamplesView
             case None      => addExampleTab(Option(filePath), exampleData)
           }
 
-        case Action.NewExampleFile(tableData) => addExampleTab(None, SingleTableData(Seq(tableData)))
+        case Action.NewExampleFile(tableData) => addExampleTab(None, ExampleData(examples = Some(Seq(tableData))))
 
         case Action.SaveExampleFile(ExampleRequest(Some(path), _, newFileSaved)) =>
           val currentTab = tabPane.selectionModel.value.getSelectedItem
@@ -132,14 +132,14 @@ class ExamplesSkin private (control: ExamplesView) extends SkinBase[ExamplesView
 
   getChildren.addAll(mainPane)
 
-  private def addExampleTab(maybePath: Option[Path], singleTableData: SingleTableData): Unit = {
+  private def addExampleTab(maybePath: Option[Path], exampleData: ExampleData): Unit = {
     val tabTitle =
       maybePath match {
         case Some(path) => normalizeTabTitles(path)
         case None       => createUntitledTitle
       }
 
-    val mainContent = createExamplesFileView(maybePath.orNull, singleTableData)
+    val mainContent = createExamplesFileView(maybePath.orNull, exampleData)
     control.exampleRequestProperty.bind(mainContent.exampleRequestProperty)
     val tab = new Tab {
       text = tabTitle
@@ -211,9 +211,9 @@ class ExamplesSkin private (control: ExamplesView) extends SkinBase[ExamplesView
     }
   }
 
-  private def createExamplesFileView(path: Path, singleTableData: SingleTableData) = {
+  private def createExamplesFileView(path: Path, exampleData: ExampleData) = {
     val fileView = ExampleFileGeneratorView()
-    fileView.addExampleData(singleTableData)
+    fileView.addExampleData(exampleData)
     if Option(path).isDefined then {
       fileView.filePath = path
       fileView.markClean()

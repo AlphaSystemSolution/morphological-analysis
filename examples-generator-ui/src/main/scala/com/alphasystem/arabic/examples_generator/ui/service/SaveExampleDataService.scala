@@ -32,10 +32,10 @@ class SaveExampleDataService(view: ExamplesView) extends ServiceAdapter[SaveFile
   }
 
   override protected def doOnSucceeded(request: SaveFileRequest): Unit =
-    (request.singleTableData, request.conjugations) match {
+    (request.exampleData, request.conjugations) match {
       case (Some(exampleData), _) =>
         view.action = Action.SaveExampleFile(
-          ExampleRequest(path = Some(request.path), singleTableData = exampleData, newFileSaved = request.newFileSaved)
+          ExampleRequest(path = Some(request.path), exampleData = exampleData, newFileSaved = request.newFileSaved)
         )
       case (_, Some(conjugations)) =>
         view.action = Action.SaveConjugationFile(

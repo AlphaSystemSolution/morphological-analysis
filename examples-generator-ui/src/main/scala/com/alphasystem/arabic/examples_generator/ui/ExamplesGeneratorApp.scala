@@ -286,8 +286,7 @@ object ExamplesGeneratorApp extends JFXApp3 {
           case Success(_)  =>
             dataFile match {
               case DataFile.ExampleFile(exampleData) =>
-                val data = exampleData.examples.getOrElse(Seq.empty[TableData])
-                mainContent.action = Action.OpenExampleFile(path, SingleTableData(data))
+                mainContent.action = Action.OpenExampleFile(path, exampleData)
               case DataFile.ConjugationsFile(conjugations) =>
                 mainContent.action = Action.OpenConjugationsFile(path, conjugations)
             }
@@ -302,7 +301,7 @@ object ExamplesGeneratorApp extends JFXApp3 {
     mainContent.fileType match {
       case FileType.Example =>
         val maybeExampleRequest = mainContent.exampleRequest
-        maybeExampleRequest.map(_.singleTableData) match {
+        maybeExampleRequest.map(_.exampleData) match {
           case Some(exampleData) =>
             val savedPath = maybeExampleRequest.flatMap(_.path)
             val openFileChooserDialog = savedPath.isEmpty || saveAs
@@ -315,7 +314,7 @@ object ExamplesGeneratorApp extends JFXApp3 {
                 saveExampleDataService.executeService(
                   SaveFileRequest(
                     path = filePath,
-                    singleTableData = Some(exampleData),
+                    exampleData = Some(exampleData),
                     newFileSaved = openFileChooserDialog
                   )
                 )

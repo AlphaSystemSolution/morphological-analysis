@@ -25,24 +25,27 @@ import java.nio.file.{ Files, Path, Paths, StandardCopyOption }
 
 case class SaveFileRequest(
   path: Path,
-  singleTableData: Option[SingleTableData] = None,
+  exampleData: Option[ExampleData] = None,
   conjugations: Option[Conjugations] = None,
   newFileSaved: Boolean = false) {
 
   def generateDocument(): Unit =
-    (singleTableData, conjugations) match {
+    (exampleData, conjugations) match {
       case (Some(exampleData), _)  => generateExampleDocument(exampleData)
       case (_, Some(conjugations)) => generateConjugationDocument(conjugations)
       case _                       => throw new IllegalArgumentException("Invalid request")
     }
 
-  private def generateExampleDocument(singleTableData: SingleTableData): Unit = {
-    val value = toDataFileYaml(DataFileKind.Example, toExampleDataJson(ExampleData(Some(singleTableData.examples))))
+  private def generateExampleDocument(exampleData: ExampleData): Unit = {
+    val value = toDataFileYaml(DataFileKind.Example, toExampleDataJson(exampleData))
     val backupFilePath = toBackupFile(path)
     Files.writeString(backupFilePath, value, StandardCharsets.UTF_8)
     toExampleData(backupFilePath)
     Files.copy(backupFilePath, path, StandardCopyOption.REPLACE_EXISTING)
-    ExampleFileGenerator.generateDocument(singleTableData = singleTableData, destPath = toAsciidocPath(path))
+    ExampleFileGenerator.generateDocument(
+      singleTableData = SingleTableData(exampleData.examples.getOrElse(Seq.empty)),
+      destPath = toAsciidocPath(path)
+    )
   }
 
   private def generateConjugationDocument(conjugations: Conjugations): Unit = {
