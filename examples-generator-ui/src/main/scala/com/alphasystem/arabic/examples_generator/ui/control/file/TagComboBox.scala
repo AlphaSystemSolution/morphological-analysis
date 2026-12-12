@@ -22,7 +22,7 @@ class TagComboBox(tags: ObservableBuffer[Tag]) extends JComboBox[Tag] {
 object TagComboBox {
   def apply(tags: ObservableBuffer[Tag]): ComboBox[Tag] = new ComboBox(new TagComboBox(tags))
 
-  class TagListCell extends ListCell[Tag] {
+  private class TagListCell extends ListCell[Tag] {
 
     setContentDisplay(ContentDisplay.TEXT_ONLY)
 

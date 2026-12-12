@@ -5,9 +5,7 @@ package ui
 package control
 package file
 
-case class Tag(name: String, tagType: TagType) {
-  override def toString: String = name
-}
+case class Tag(name: String, tagType: TagType)
 
 enum TagType {
   case Single, Nested
