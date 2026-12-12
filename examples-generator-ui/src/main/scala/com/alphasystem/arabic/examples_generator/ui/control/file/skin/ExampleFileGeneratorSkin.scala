@@ -6,17 +6,17 @@ package control
 package file
 package skin
 
-import ui.model.{ Action, TreeNode }
-import examples_generator.model.{ ColumnData, TableProperties }
+import ui.model.{Action, Tag, TagType, TreeNode}
+import examples_generator.model.{ColumnData, TableProperties}
 import arabic.fx.ui.util.*
-import com.alphasystem.arabic.examples_generator.ui.control.file.TagType.Single
+import com.alphasystem.arabic.examples_generator.ui.model.TagType.Single
 import control.table.TablePropertiesEditorDialog
 import control.column.ColumnEditorDialog
 import javafx.scene.control.SkinBase
 import scalafx.Includes.*
 import scalafx.geometry.Pos
-import scalafx.scene.control.{ ComboBox, Label, TitledPane, TreeView }
-import scalafx.scene.layout.{ BorderPane, GridPane, HBox, Priority, VBox }
+import scalafx.scene.control.{ComboBox, Label, TitledPane, TreeView}
+import scalafx.scene.layout.{BorderPane, GridPane, HBox, Priority, VBox}
 
 import java.util.UUID
 import scala.jdk.CollectionConverters.*

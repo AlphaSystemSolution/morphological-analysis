@@ -2,8 +2,7 @@ package com.alphasystem
 package arabic
 package examples_generator
 package ui
-package control
-package file
+package model
 
 case class Tag(name: String, tagType: TagType)
 

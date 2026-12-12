@@ -5,8 +5,9 @@ package ui
 package control
 package file
 
+import com.alphasystem.arabic.examples_generator.ui.model.Tag
 import scalafx.scene.control.ComboBox
-import javafx.scene.control.{ ComboBox as JComboBox, ContentDisplay, ListCell, ListView }
+import javafx.scene.control.{ContentDisplay, ListCell, ListView, ComboBox as JComboBox}
 import scalafx.collections.ObservableBuffer
 
 class TagComboBox(tags: ObservableBuffer[Tag]) extends JComboBox[Tag] {

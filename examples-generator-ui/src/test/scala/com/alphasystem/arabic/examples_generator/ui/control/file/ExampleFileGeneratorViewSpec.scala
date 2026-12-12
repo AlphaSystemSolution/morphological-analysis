@@ -5,15 +5,16 @@ package ui
 package control
 package file
 
-import examples_generator.model.{ ExampleData, TableColumnInfo, TableData, TableProperties }
+import com.alphasystem.arabic.examples_generator.ui.model.Tag
+import examples_generator.model.{ExampleData, TableColumnInfo, TableData, TableProperties}
 import ui.utils.ConjugationsSpec
 import javafx.application.Platform
-import javafx.scene.{ Node, Parent }
-import javafx.scene.control.{ ComboBox, TreeView }
+import javafx.scene.{Node, Parent}
+import javafx.scene.control.{ComboBox, TreeView}
 import munit.FunSuite
 
 import java.util.UUID
-import java.util.concurrent.{ FutureTask, TimeUnit }
+import java.util.concurrent.{FutureTask, TimeUnit}
 import scala.jdk.CollectionConverters.*
 
 class ExampleFileGeneratorViewSpec extends FunSuite {

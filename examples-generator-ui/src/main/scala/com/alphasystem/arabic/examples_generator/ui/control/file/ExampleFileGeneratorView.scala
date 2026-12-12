@@ -5,17 +5,11 @@ package ui
 package control
 package file
 
-import ui.model.{ Action, ExampleRequest, InsertPosition }
-import examples_generator.model.{ ColumnData, ExampleData, RowData, TableData, TableProperties }
+import ui.model.{Action, ExampleRequest, InsertPosition, Tag, TagType}
+import examples_generator.model.{ColumnData, ExampleData, RowData, TableData, TableProperties}
 import ui.utils.TableBuilder
-import javafx.scene.control.{ Control, Skin }
-import scalafx.beans.property.{
-  ObjectProperty,
-  ReadOnlyBooleanProperty,
-  ReadOnlyBooleanWrapper,
-  ReadOnlyObjectProperty,
-  ReadOnlyObjectWrapper
-}
+import javafx.scene.control.{Control, Skin}
+import scalafx.beans.property.{ObjectProperty, ReadOnlyBooleanProperty, ReadOnlyBooleanWrapper, ReadOnlyObjectProperty, ReadOnlyObjectWrapper}
 import scalafx.collections.ObservableBuffer
 
 import java.nio.file.Path
