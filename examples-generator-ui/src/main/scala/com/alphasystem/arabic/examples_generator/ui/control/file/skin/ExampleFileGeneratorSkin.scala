@@ -9,6 +9,7 @@ package skin
 import ui.model.{ Action, TreeNode }
 import examples_generator.model.{ ColumnData, TableProperties }
 import arabic.fx.ui.util.*
+import com.alphasystem.arabic.examples_generator.ui.control.file.TagType.Single
 import control.table.TablePropertiesEditorDialog
 import control.column.ColumnEditorDialog
 import javafx.scene.control.SkinBase
@@ -25,27 +26,44 @@ class ExampleFileGeneratorSkin private (control: ExampleFileGeneratorView)
 
   private val columnEditorDialog = ColumnEditorDialog()
   private val tablePropertiesEditorDialog = TablePropertiesEditorDialog(true)
-  private val singleTableTagComboBox = ComboBox[String](control.singleTableTagsProperty)
+  private val tagComboBox = TagComboBox(control.tagsProperty)
+  private var syncingTag = false
 
-  singleTableTagComboBox
+  tagComboBox
     .getSelectionModel
     .selectedItemProperty()
     .onChange { (_, _, newTag) =>
-      Option(newTag) match {
-        case Some(tag) =>
-          control.selectTable(tag)
-          updateContent(tag)
-        case None =>
-          propertiesGridContainer.children = Seq.empty
-          treeView.root = null
-      }
+      if !syncingTag then
+        Option(newTag) match {
+          case Some(tag) if tag.tagType == TagType.Single =>
+            control.selectTable(tag.name)
+            updateContent(tag)
+          case _ =>
+            propertiesGridContainer.children = Seq.empty
+            treeView.root = null
+        }
     }
 
   control.selectedTableProperty.onChange { (_, _, nv) =>
     Option(nv).foreach { table =>
-      val sameTag = singleTableTagComboBox.getSelectionModel.getSelectedItem == table.tag
-      singleTableTagComboBox.getSelectionModel.select(table.tag)
-      if sameTag then updateContent(table.tag)
+      val tag = control.tagsProperty.find(_.name == table.tag).getOrElse(Tag(table.tag, Single))
+      syncingTag = true
+      try tagComboBox.getSelectionModel.select(tag)
+      finally syncingTag = false
+      updateContent(tag)
+    }
+  }
+
+  control.exampleRequestProperty.onChange { (_, _, _) =>
+    val tags = control.tagsProperty
+    val current = Option(control.selectedTableProperty.value).map(_.tag)
+    val target = current.flatMap(name => tags.find(_.name == name)).orElse(tags.find(_.tagType == TagType.Single))
+    target.foreach { tag =>
+      if !tag.name.equals(current.orNull) then control.selectTable(tag.name)
+      syncingTag = true
+      try tagComboBox.getSelectionModel.select(tag)
+      finally syncingTag = false
+      updateContent(tag)
     }
   }
 
@@ -87,7 +105,7 @@ class ExampleFileGeneratorSkin private (control: ExampleFileGeneratorView)
     new HBox() {
       spacing = DefaultGap
       alignment = Pos.CenterLeft
-      children = Seq(createLabel("Single Table Tags:"), singleTableTagComboBox)
+      children = Seq(createLabel("Tags:"), tagComboBox)
     }
 
   private lazy val propertiesGridContainer = new VBox {
@@ -120,10 +138,10 @@ class ExampleFileGeneratorSkin private (control: ExampleFileGeneratorView)
 
   getChildren.addAll(mainPanel)
 
-  Option(singleTableTagComboBox.getSelectionModel.getSelectedItem).foreach(updateContent)
+  Option(tagComboBox.getSelectionModel.getSelectedItem).foreach(updateContent)
 
-  private def updateContent(tag: String): Unit = {
-    control.tableData.find(_.tag == tag) match {
+  private def updateContent(tag: Tag): Unit = {
+    control.tableData.find(_.tag == tag.name) match {
       case Some(tableData) =>
         propertiesGridContainer.children = Seq(createPropertiesGrid(tableData.tableProperties))
         // capture selection before rebuilding the tree, since resetting the root
