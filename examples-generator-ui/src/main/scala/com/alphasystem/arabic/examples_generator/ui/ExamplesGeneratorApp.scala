@@ -392,8 +392,8 @@ object ExamplesGeneratorApp extends JFXApp3 {
     nestedTablePropertiesEditorDialog.showAndWait() match {
       case Some(Some(tableProperties: TableProperties)) =>
         val nestedTableData = NestedTableData(tableProperties)
-      /*if newFile then mainContent.action = Action.NewExampleFile(tableData)
-        else mainContent.action = Action.AddTable(tableData)*/
+        if newFile then mainContent.action = Action.NewNestedTable(nestedTableData)
+        /*else mainContent.action = Action.AddTable(tableData)*/
       case _ => // do nothing
     }
   }

@@ -5,8 +5,8 @@ package ui
 package model
 
 import arabic.morphologicalengine.generator.model.ConjugationTemplate
-import examples_generator.morphologicalchart.{ Conjugations, PairedConjugation, SingleConjugation }
-import examples_generator.model.{ ColumnData, ExampleData, TableData, TableProperties }
+import examples_generator.morphologicalchart.{Conjugations, PairedConjugation, SingleConjugation}
+import examples_generator.model.{ColumnData, ExampleData, NestedTableData, TableData, TableProperties}
 
 import java.nio.file.Path
 import java.util.UUID
@@ -16,6 +16,7 @@ enum Action {
   case OpenExampleFile(filePath: Path, exampleData: ExampleData) extends Action
   case SaveExampleFile(exampleRequest: ExampleRequest) extends Action
   case NewExampleFile(tableData: TableData) extends Action
+  case NewNestedTable(nestedTableData: NestedTableData) extends Action
   case AddTable(tableData: TableData) extends Action
   case AddRow(insertPosition: InsertPosition) extends Action
   case AddColumn(columnData: ColumnData, insertPosition: InsertPosition) extends Action
