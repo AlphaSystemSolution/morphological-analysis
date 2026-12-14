@@ -19,7 +19,7 @@ import scalafx.scene.control.ButtonBar.ButtonData
 import scalafx.scene.control.{ Alert, Button, ContentDisplay, ContextMenu, Label, MenuItem, TreeCell }
 import scalafx.scene.layout.{ ColumnConstraints, GridPane, HBox, Pane, Priority, VBox }
 
-class ExampleFileTreeCell(control: ExampleFileGeneratorView) extends JTreeCell[TreeNode] {
+class ExampleFileTreeCell(control: ActionableControl) extends JTreeCell[TreeNode] {
 
   private val hBox = new HBox()
   private val label = new Label("")
@@ -249,6 +249,6 @@ class ExampleFileTreeCell(control: ExampleFileGeneratorView) extends JTreeCell[T
 }
 
 object ExampleFileTreeCell {
-  def apply(control: ExampleFileGeneratorView): TreeCell[TreeNode] =
+  def apply(control: ActionableControl): TreeCell[TreeNode] =
     new TreeCell[TreeNode](new ExampleFileTreeCell(control))
 }

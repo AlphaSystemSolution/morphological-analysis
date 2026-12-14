@@ -15,7 +15,7 @@ import scalafx.collections.ObservableBuffer
 import java.nio.file.Path
 import java.util.UUID
 
-class ExampleFileGeneratorView extends Control {
+class ExampleFileGeneratorView extends ActionableControl {
 
   val exampleRequestProperty: ObjectProperty[Option[ExampleRequest]] =
     new ObjectProperty[Option[ExampleRequest]](this, " exampleRequest")
@@ -23,7 +23,6 @@ class ExampleFileGeneratorView extends Control {
   private val selectedRowPropertyWrapper = new ReadOnlyObjectWrapper[RowData](this, "selectedRow")
   private val selectedColumnPropertyWrapper = new ReadOnlyObjectWrapper[ColumnData](this, "selectedColumn")
   private val dirtyPropertyWrapper = new ReadOnlyBooleanWrapper(this, "dirty", false)
-  private[file] val actionProperty = ObjectProperty[Action](this, "action")
   private[file] val tagsProperty = new ObservableBuffer[Tag]()
 
   private var tableBuilder: Option[TableBuilder] = None
@@ -34,7 +33,7 @@ class ExampleFileGeneratorView extends Control {
     val exampleData = nv.map(_.exampleData).getOrElse(ExampleData())
     val singleTableTags = exampleData.examples.getOrElse(Seq.empty).map(_.tag).map(Tag(_, TagType.Single))
     val nestedTableTags = exampleData.nested.getOrElse(Seq.empty).map(_.tag).map(Tag(_, TagType.Nested))
-    tagsProperty.setAll((singleTableTags ++ nestedTableTags)*)
+    tagsProperty.setAll(singleTableTags ++ nestedTableTags *)
   })
   actionProperty.onChange((_, _, nv) => {
     nv match {
@@ -81,9 +80,6 @@ class ExampleFileGeneratorView extends Control {
 
   private[file] def selectColumn(value: ColumnData): Unit = selectedColumnPropertyWrapper.value = value
   private[file] def clearColumnSelection(): Unit = selectedColumnPropertyWrapper.value = null
-
-  def action: Action = actionProperty.value
-  def action_=(value: Action): Unit = actionProperty.value = value
 
   def markClean(): Unit = dirtyPropertyWrapper.value = false
 
