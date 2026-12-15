@@ -18,7 +18,7 @@ import scala.compiletime.uninitialized
 
 class SingleTableView extends ActionableControl with TableContentView {
 
-  val tableDataProperty: ObjectProperty[TableData] = new ObjectProperty[TableData](this, "tableData")
+  private[single] val tableDataProperty: ObjectProperty[TableData] = new ObjectProperty[TableData](this, "tableData")
   private val selectedRowPropertyWrapper = new ReadOnlyObjectWrapper[RowData](this, "selectedRow")
   private val selectedColumnPropertyWrapper = new ReadOnlyObjectWrapper[ColumnData](this, "selectedColumn")
 
