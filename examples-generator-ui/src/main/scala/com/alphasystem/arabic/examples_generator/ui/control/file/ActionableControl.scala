@@ -12,7 +12,7 @@ import scalafx.beans.property.ObjectProperty
 trait ActionableControl extends Control {
 
   val actionProperty: ObjectProperty[Action] = ObjectProperty[Action](this, "action")
-  
+
   def action: Action = actionProperty.value
   def action_=(value: Action): Unit = actionProperty.value = value
 }

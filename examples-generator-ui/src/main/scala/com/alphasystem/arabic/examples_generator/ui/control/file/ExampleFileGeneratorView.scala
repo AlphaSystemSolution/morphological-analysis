@@ -5,11 +5,17 @@ package ui
 package control
 package file
 
-import ui.model.{Action, ExampleRequest, InsertPosition, Tag, TagType}
-import examples_generator.model.{ColumnData, ExampleData, RowData, TableData, TableProperties}
+import ui.model.{ Action, ExampleRequest, InsertPosition, Tag, TagType }
+import examples_generator.model.{ ColumnData, ExampleData, RowData, TableData, TableProperties }
 import ui.utils.TableBuilder
-import javafx.scene.control.{Control, Skin}
-import scalafx.beans.property.{ObjectProperty, ReadOnlyBooleanProperty, ReadOnlyBooleanWrapper, ReadOnlyObjectProperty, ReadOnlyObjectWrapper}
+import javafx.scene.control.{ Control, Skin }
+import scalafx.beans.property.{
+  ObjectProperty,
+  ReadOnlyBooleanProperty,
+  ReadOnlyBooleanWrapper,
+  ReadOnlyObjectProperty,
+  ReadOnlyObjectWrapper
+}
 import scalafx.collections.ObservableBuffer
 
 import java.nio.file.Path
@@ -33,7 +39,7 @@ class ExampleFileGeneratorView extends ActionableControl {
     val exampleData = nv.map(_.exampleData).getOrElse(ExampleData())
     val singleTableTags = exampleData.examples.getOrElse(Seq.empty).map(_.tag).map(Tag(_, TagType.Single))
     val nestedTableTags = exampleData.nested.getOrElse(Seq.empty).map(_.tag).map(Tag(_, TagType.Nested))
-    tagsProperty.setAll(singleTableTags ++ nestedTableTags *)
+    tagsProperty.setAll(singleTableTags ++ nestedTableTags*)
   })
   actionProperty.onChange((_, _, nv) => {
     nv match {

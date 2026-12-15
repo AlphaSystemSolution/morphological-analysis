@@ -5,8 +5,8 @@ package ui
 package model
 
 import arabic.morphologicalengine.generator.model.ConjugationTemplate
-import examples_generator.morphologicalchart.{Conjugations, PairedConjugation, SingleConjugation}
-import examples_generator.model.{ColumnData, ExampleData, NestedTableData, TableData, TableProperties}
+import examples_generator.morphologicalchart.{ Conjugations, PairedConjugation, SingleConjugation }
+import examples_generator.model.{ ColumnData, ExampleData, NestedTableData, TableData, TableProperties }
 
 import java.nio.file.Path
 import java.util.UUID
