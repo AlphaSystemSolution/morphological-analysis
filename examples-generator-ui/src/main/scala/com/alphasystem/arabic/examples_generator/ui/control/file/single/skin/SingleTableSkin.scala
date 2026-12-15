@@ -7,7 +7,7 @@ package file
 package single
 package skin
 
-import examples_generator.model.{ TableData, TableProperties }
+import examples_generator.model.{ ColumnData, TableData, TableProperties }
 import control.column.ColumnEditorDialog
 import control.table.TablePropertiesEditorDialog
 import ui.model.{ Action, TreeNode }
@@ -57,6 +57,16 @@ private class SingleTableSkin(control: SingleTableView) extends SkinBase[SingleT
           control.clearColumnSelection()
       }
     }
+
+  control
+    .actionProperty
+    .onChange((_, _, nv) => {
+      nv match {
+        case Action.SelectColumn(columnData)     => editColumn(columnData)
+        case Action.SelectTable(tableProperties) => editTable(tableProperties)
+        case _                                   => // mutations are handled by SingleTableView
+      }
+    })
 
   control
     .tableDataProperty
@@ -120,6 +130,24 @@ private class SingleTableSkin(control: SingleTableView) extends SkinBase[SingleT
       case TreeNode.ColumnNode(column, _) => Some(column.id)
       case _                              => None
     }
+
+  private def editColumn(columnData: ColumnData): Unit = {
+    columnEditorDialog.setColumnData(columnData)
+    columnEditorDialog.showAndWait() match {
+      case Some(Some(columnData: ColumnData)) =>
+        control.action = Action.UpdateColumn(columnData)
+      case _ => // do nothing
+    }
+  }
+
+  private def editTable(tableProperties: TableProperties): Unit = {
+    tablePropertiesEditorDialog.setTableProperties(tableProperties)
+    tablePropertiesEditorDialog.showAndWait() match {
+      case Some(Some(tableProperties: TableProperties)) =>
+        control.action = Action.UpdateTable(tableProperties)
+      case _ => // do nothing
+    }
+  }
 
   private def selectOwningRow(item: javafx.scene.control.TreeItem[TreeNode]): Unit = {
     var current = item

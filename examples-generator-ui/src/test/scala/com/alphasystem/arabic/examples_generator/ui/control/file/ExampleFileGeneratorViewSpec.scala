@@ -5,7 +5,7 @@ package ui
 package control
 package file
 
-import com.alphasystem.arabic.examples_generator.ui.model.{ ExampleRequest, Tag }
+import com.alphasystem.arabic.examples_generator.ui.model.{ Action, ExampleRequest, InsertPosition, Tag }
 import examples_generator.model.{ ExampleData, TableColumnInfo, TableData, TableProperties }
 import ui.utils.ConjugationsSpec
 import javafx.application.Platform
@@ -46,6 +46,21 @@ class ExampleFileGeneratorViewSpec extends FunSuite {
       assert(combo.isDefined, "combobox not found in scene graph")
       println(s"==== combo items: ${combo.get.getItems.asScala.map(_.name).mkString(",")}")
       println(s"==== selected: ${Option(combo.get.getSelectionModel.getSelectedItem).map(_.name)}")
+      assertEquals(combo.get.getItems.asScala.map(_.name).toSeq, Seq("a", "b"))
+      assertEquals(Option(combo.get.getSelectionModel.getSelectedItem).map(_.name), Some("a"))
+    }
+  }
+
+  test("AddRow action is routed to the single table view, persists the row, and marks dirty") {
+    onFx {
+      val view = ExampleFileGeneratorView()
+      view.exampleRequest = ExampleRequest(None, ExampleData(examples = Some(Seq(table("a")))))
+      view.markClean()
+      val rowsBefore = view.exampleRequest.get.exampleData.examples.get.head.row.size
+      view.action = Action.AddRow(InsertPosition.After)
+      val rowsAfter = view.exampleRequest.get.exampleData.examples.get.head.row.size
+      assertEquals(rowsAfter, rowsBefore + 1)
+      assert(view.dirty)
     }
   }
 }

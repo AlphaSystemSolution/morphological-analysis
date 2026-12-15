@@ -142,7 +142,7 @@ class ExamplesSkin private (control: ExamplesView) extends SkinBase[ExamplesView
         case None       => createUntitledTitle
       }
 
-    val mainContent = createExamplesFileView2(maybePath.orNull, exampleData)
+    val mainContent = createExamplesFileView(maybePath.orNull, exampleData)
     control.exampleRequestProperty.bind(mainContent.exampleRequestProperty)
     val tab = new Tab {
       text = tabTitle
@@ -214,7 +214,7 @@ class ExamplesSkin private (control: ExamplesView) extends SkinBase[ExamplesView
     }
   }
 
-  private def createExamplesFileView2(path: Path, exampleData: ExampleData) = {
+  private def createExamplesFileView(path: Path, exampleData: ExampleData) = {
     val fileView = ExampleFileGeneratorView()
     fileView.exampleRequest = ExampleRequest(Option(path), exampleData)
     fileView

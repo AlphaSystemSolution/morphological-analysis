@@ -5,9 +5,8 @@ package ui
 package control
 package file
 
-import examples_generator.model.{ ColumnData, ExampleData, RowData, TableData, TableProperties }
-import ui.model.{ Action, ExampleRequest, InsertPosition, Tag, TagType }
-import ui.utils.TableBuilder
+import examples_generator.model.{ ColumnData, ExampleData, RowData, TableData }
+import ui.model.{ Action, ExampleRequest, Tag, TagType }
 import javafx.scene.control.Skin
 import scalafx.beans.property.{
   ObjectProperty,
@@ -19,19 +18,34 @@ import scalafx.beans.property.{
 import scalafx.collections.ObservableBuffer
 
 import java.nio.file.Path
-import java.util.UUID
 
 class ExampleFileGeneratorView extends ActionableControl {
 
   val exampleRequestProperty: ObjectProperty[Option[ExampleRequest]] =
     new ObjectProperty[Option[ExampleRequest]](this, " exampleRequest")
   private val selectedTablePropertyWrapper = new ReadOnlyObjectWrapper[TableData](this, "selectedTable")
-  private val selectedRowPropertyWrapper = new ReadOnlyObjectWrapper[RowData](this, "selectedRow")
-  private val selectedColumnPropertyWrapper = new ReadOnlyObjectWrapper[ColumnData](this, "selectedColumn")
+  private val selectedRowPropertyImpl = new ObjectProperty[RowData](this, "selectedRow")
+  private val selectedColumnPropertyImpl = new ObjectProperty[ColumnData](this, "selectedColumn")
   private val dirtyPropertyWrapper = new ReadOnlyBooleanWrapper(this, "dirty", false)
   private[file] val tagsProperty = new ObservableBuffer[Tag]()
 
-  private var tableBuilder: Option[TableBuilder] = None
+  private[file] val activeViewProperty: ObjectProperty[TableContentView] =
+    new ObjectProperty[TableContentView](this, "activeView")
+
+  def activeView: TableContentView = activeViewProperty.value
+  def activeView_=(value: TableContentView): Unit = activeViewProperty.value = value
+
+  // row/column selection is owned by the active content view; these just mirror it
+  activeViewProperty.onChange((_, _, nv) => {
+    selectedRowPropertyImpl.unbind()
+    selectedColumnPropertyImpl.unbind()
+    selectedRowPropertyImpl.value = null
+    selectedColumnPropertyImpl.value = null
+    Option(nv).foreach { v =>
+      selectedRowPropertyImpl.bind(v.selectedRowProperty)
+      selectedColumnPropertyImpl.bind(v.selectedColumnProperty)
+    }
+  })
 
   def exampleRequest: Option[ExampleRequest] = exampleRequestProperty.value
   def exampleRequest_=(value: ExampleRequest): Unit = exampleRequestProperty.value = Option(
@@ -45,17 +59,11 @@ class ExampleFileGeneratorView extends ActionableControl {
   def tableData: Seq[TableData] = exampleRequest.flatMap(_.exampleData.examples).getOrElse(Seq.empty)
 
   def selectedTableProperty: ReadOnlyObjectProperty[TableData] = selectedTablePropertyWrapper.readOnlyProperty
-  def selectedRowProperty: ReadOnlyObjectProperty[RowData] = selectedRowPropertyWrapper.readOnlyProperty
-  def selectedColumnProperty: ReadOnlyObjectProperty[ColumnData] = selectedColumnPropertyWrapper.readOnlyProperty
+  def selectedRowProperty: ReadOnlyObjectProperty[RowData] = selectedRowPropertyImpl
+  def selectedColumnProperty: ReadOnlyObjectProperty[ColumnData] = selectedColumnPropertyImpl
   def dirtyProperty: ReadOnlyBooleanProperty = dirtyPropertyWrapper.readOnlyProperty
   def dirty: Boolean = dirtyProperty.value
   private def selectedTable: TableData = selectedTablePropertyWrapper.value
-
-  private[file] def selectRow(value: RowData): Unit = selectedRowPropertyWrapper.value = value
-  private[file] def clearRowSelection(): Unit = selectedRowPropertyWrapper.value = null
-
-  private[file] def selectColumn(value: ColumnData): Unit = selectedColumnPropertyWrapper.value = value
-  private[file] def clearColumnSelection(): Unit = selectedColumnPropertyWrapper.value = null
 
   def markClean(): Unit = dirtyPropertyWrapper.value = false
 
@@ -66,45 +74,27 @@ class ExampleFileGeneratorView extends ActionableControl {
     val nestedTableTags = exampleData.nested.getOrElse(Seq.empty).map(_.tag).map(Tag(_, TagType.Nested))
     tagsProperty.setAll(singleTableTags ++ nestedTableTags*)
   })
-  actionProperty.onChange((_, _, nv) => {
-    nv match {
-      case Action.NoAction                                => // do nothing
-      case Action.AddRow(insertPosition)                  => handleAddRow(insertPosition)
-      case Action.AddColumn(columnData, insertPosition)   => handleInsertColumn(columnData, insertPosition)
-      case Action.UpdateColumn(columnData)                => handleUpdateColumn(columnData)
-      case Action.UpdateTable(tableProperties)            => handleUpdateTable(tableProperties)
-      case Action.RemoveRow(rowId)                        => handleRemoveRow(rowId)
-      case Action.RemoveColumn(columnId)                  => handleRemoveColumn(columnId)
-      case Action.SelectColumn(_) | Action.SelectTable(_) => // these will be handled by ExampleFileGeneratorSkin2
-      case _                                              => // do nothing
-    }
+  actionProperty.onChange((_, _, nv) => if nv != Action.NoAction then {
+    Option(activeView).foreach(_.action = nv)
+    action = Action.NoAction
   })
   setSkin(createDefaultSkin())
 
-  def selectTable(value: String): Unit = {
+  def selectTable(value: String): Unit =
     tableData.find(_.tableProperties.tag == value) match {
-      case Some(tableData) =>
-        selectedTablePropertyWrapper.value = tableData
-        tableBuilder = Some(new TableBuilder(tableData))
-      case None => throw new RuntimeException(s"Table ($value) does not exists")
+      case Some(tableData) => selectedTablePropertyWrapper.value = tableData
+      case None            => throw new RuntimeException(s"Table ($value) does not exists")
     }
-  }
-
-  def addExampleData(exampleData: ExampleData): Unit = {
-    tableBuilder = None
-    val maybePath = exampleRequest.flatMap(_.path)
-    exampleRequest = null
-    selectedRowPropertyWrapper.value = null
-    selectedColumnPropertyWrapper.value = null
-    dirtyPropertyWrapper.value = true
-    val examples = exampleData.examples.getOrElse(Seq.empty)
-    exampleRequest = ExampleRequest(maybePath, exampleData)
-    if examples.nonEmpty then selectTable(examples.head.tag)
-  }
 
   def addTableData(value: TableData): Unit = {
     val maybePath = filePath
     exampleRequest = ExampleRequest(maybePath, ExampleData(examples = Some(tableData :+ value)))
+    dirtyPropertyWrapper.value = true
+  }
+
+  private[file] def applyUpdatedTable(updatedTable: TableData): Unit = {
+    updateTableData(updatedTable)
+    selectedTablePropertyWrapper.value = updatedTable
     dirtyPropertyWrapper.value = true
   }
 
@@ -116,97 +106,6 @@ class ExampleFileGeneratorView extends ActionableControl {
       .map(_.copy(exampleData = exampleRequest.get.exampleData.copy(examples = Some(allData.toSeq))))
       .orNull
   }
-
-  private def handleAddRow(position: InsertPosition): Unit = {
-    tableBuilder.foreach { builder =>
-      val newRow = builder.addRow(Option(selectedRowPropertyWrapper.value).map(_.id), position)
-      selectedRowPropertyWrapper.value = newRow
-      clearColumnSelection()
-      applyTableUpdate()
-    }
-    action = Action.NoAction
-  }
-
-  private def handleInsertColumn(columnData: ColumnData, position: InsertPosition): Unit = {
-    tableBuilder.foreach { builder =>
-      val rowId = Option(selectedRowPropertyWrapper.value).map(_.id)
-      val referenceColumnId = Option(selectedColumnPropertyWrapper.value).map(_.id)
-      builder.addOrUpdateColumn(rowId, referenceColumnId, columnData, Some(position))
-      rowId.flatMap(id => builder.tableData.row.find(_.id == id)).foreach(selectedRowPropertyWrapper.value = _)
-      selectedColumnPropertyWrapper.value = columnData
-      applyTableUpdate()
-    }
-    action = Action.NoAction
-  }
-
-  private def handleUpdateColumn(columnData: ColumnData): Unit = {
-    tableBuilder.foreach { builder =>
-      builder.addOrUpdateColumn(None, Some(columnData.id), columnData)
-      builder.tableData.row.find(_.columns.exists(_.id == columnData.id)).foreach { updatedRow =>
-        selectedRowPropertyWrapper.value = updatedRow
-        selectedColumnPropertyWrapper.value = columnData
-      }
-      applyTableUpdate()
-    }
-    action = Action.NoAction
-  }
-
-  private def handleUpdateTable(tableProperties: TableProperties): Unit = {
-    val currentTable = selectedTablePropertyWrapper.value
-    if currentTable != null then {
-      tableBuilder match {
-        case Some(builder) =>
-          val oldColumnIds = currentTable.tableProperties.columns.map(_.id).toSet
-          // insert each added column at its final grid index in ascending order;
-          // earlier inserts don't disturb later final indices
-          tableProperties
-            .columns
-            .zipWithIndex
-            .filterNot((column, _) => oldColumnIds(column.id))
-            .sortBy(_._2)
-            .foreach((info, index) => builder.addColumn(info, index))
-          builder.updateTableProperties(tableProperties)
-          applyTableUpdate()
-        case None =>
-          val updatedTable = currentTable.copy(tableProperties = tableProperties)
-          tableBuilder = Some(new TableBuilder(updatedTable))
-          updateTableData(updatedTable)
-          selectedTablePropertyWrapper.value = updatedTable
-          dirtyPropertyWrapper.value = true
-      }
-    }
-    action = Action.NoAction
-  }
-
-  private def handleRemoveRow(rowId: UUID): Unit = {
-    tableBuilder.foreach { builder =>
-      builder.removeRow(rowId)
-      clearRowSelection()
-      clearColumnSelection()
-      applyTableUpdate()
-    }
-    action = Action.NoAction
-  }
-
-  private def handleRemoveColumn(columnId: UUID): Unit = {
-    tableBuilder.foreach { builder =>
-      builder.removeColumn(None, columnId)
-      Option(selectedRowPropertyWrapper.value)
-        .flatMap(row => builder.tableData.row.find(_.id == row.id))
-        .foreach(selectedRowPropertyWrapper.value = _)
-      clearColumnSelection()
-      applyTableUpdate()
-    }
-    action = Action.NoAction
-  }
-
-  private def applyTableUpdate(): Unit =
-    tableBuilder.foreach { builder =>
-      val updatedTable = builder.tableData
-      updateTableData(updatedTable)
-      selectedTablePropertyWrapper.value = updatedTable
-      dirtyPropertyWrapper.value = true
-    }
 
   override def createDefaultSkin(): Skin[?] = skin.ExampleFileGeneratorSkin(this)
 }
