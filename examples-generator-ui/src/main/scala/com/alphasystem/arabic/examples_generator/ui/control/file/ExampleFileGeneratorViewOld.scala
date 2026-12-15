@@ -21,7 +21,7 @@ import scalafx.collections.ObservableBuffer
 import java.nio.file.Path
 import java.util.UUID
 
-class ExampleFileGeneratorView extends ActionableControl {
+class ExampleFileGeneratorViewOld extends ActionableControl {
 
   val exampleRequestProperty: ObjectProperty[Option[ExampleRequest]] =
     new ObjectProperty[Option[ExampleRequest]](this, " exampleRequest")
@@ -205,9 +205,9 @@ class ExampleFileGeneratorView extends ActionableControl {
       dirtyPropertyWrapper.value = true
     }
 
-  override def createDefaultSkin(): Skin[?] = skin.ExampleFileGeneratorSkin(this)
+  override def createDefaultSkin(): Skin[?] = skin.ExampleFileGeneratorSkinOld(this)
 }
 
-object ExampleFileGeneratorView {
-  def apply(): ExampleFileGeneratorView = new ExampleFileGeneratorView()
+object ExampleFileGeneratorViewOld {
+  def apply(): ExampleFileGeneratorViewOld = new ExampleFileGeneratorViewOld()
 }

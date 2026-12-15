@@ -21,8 +21,8 @@ import scalafx.scene.layout.{ BorderPane, GridPane, HBox, Priority, VBox }
 import java.util.UUID
 import scala.jdk.CollectionConverters.*
 
-class ExampleFileGeneratorSkin private (control: ExampleFileGeneratorView)
-    extends SkinBase[ExampleFileGeneratorView](control) {
+class ExampleFileGeneratorSkinOld private (control: ExampleFileGeneratorViewOld)
+    extends SkinBase[ExampleFileGeneratorViewOld](control) {
 
   private val columnEditorDialog = ColumnEditorDialog()
   private val tablePropertiesEditorDialog = TablePropertiesEditorDialog(true)
@@ -243,6 +243,6 @@ class ExampleFileGeneratorSkin private (control: ExampleFileGeneratorView)
   }
 }
 
-object ExampleFileGeneratorSkin {
-  private[file] def apply(control: ExampleFileGeneratorView) = new ExampleFileGeneratorSkin(control)
+object ExampleFileGeneratorSkinOld {
+  private[file] def apply(control: ExampleFileGeneratorViewOld) = new ExampleFileGeneratorSkinOld(control)
 }

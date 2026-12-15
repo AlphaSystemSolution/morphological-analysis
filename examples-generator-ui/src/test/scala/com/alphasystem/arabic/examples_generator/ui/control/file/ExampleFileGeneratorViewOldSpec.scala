@@ -17,7 +17,7 @@ import java.util.UUID
 import java.util.concurrent.{ FutureTask, TimeUnit }
 import scala.jdk.CollectionConverters.*
 
-class ExampleFileGeneratorViewSpec extends FunSuite {
+class ExampleFileGeneratorViewOldSpec extends FunSuite {
 
   private def onFx[A](body: => A): A = {
     ConjugationsSpec.initialize()
@@ -37,7 +37,7 @@ class ExampleFileGeneratorViewSpec extends FunSuite {
 
   test("first table is selected and rendered when example data is added") {
     onFx {
-      val view = ExampleFileGeneratorView()
+      val view = ExampleFileGeneratorViewOld()
       view.addExampleData(ExampleData(examples = Some(Seq(table("a"), table("b")))))
       val nodes = descendants(view)
       val combo = nodes.collectFirst { case c: ComboBox[?] => c.asInstanceOf[ComboBox[Tag]] }.get
@@ -50,7 +50,7 @@ class ExampleFileGeneratorViewSpec extends FunSuite {
 
   test("selection and tree survive setting the file path") {
     onFx {
-      val view = ExampleFileGeneratorView()
+      val view = ExampleFileGeneratorViewOld()
       view.addExampleData(ExampleData(examples = Some(Seq(table("a"), table("b")))))
       view.filePath = java.nio.file.Paths.get("x.adoc")
       val nodes = descendants(view)
