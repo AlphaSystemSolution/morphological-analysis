@@ -10,7 +10,7 @@ import arabic.fx.ui.util.EmDash
 import examples_generator.model.ExampleData
 import examples_generator.morphologicalchart.Conjugations
 import control.conjugations.ConjugationsFileGeneratorView
-import control.file.ExampleFileGeneratorView
+import control.file.ExampleFileGeneratorView2
 import ui.model.{ Action, ConjugationsRequest, ExampleRequest, FileType }
 import javafx.beans.binding.BooleanBinding
 import javafx.collections.ListChangeListener
@@ -43,9 +43,10 @@ class ExamplesSkin private (control: ExamplesView) extends SkinBase[ExamplesView
       unbind()
       if Option(nv).isDefined then {
         nv.getContent match {
-          case mainContent: ExampleFileGeneratorView      => bind(mainContent)
+          case mainContent: ExampleFileGeneratorView2     => bind(mainContent)
           case mainContent: ConjugationsFileGeneratorView => bind(mainContent)
-          case _                                          => // do nothing
+          case mainContent                                => // do nothing
+            println(s"Here: ${mainContent.getClass.getName}")
         }
       }
     })
@@ -69,7 +70,7 @@ class ExamplesSkin private (control: ExamplesView) extends SkinBase[ExamplesView
           val currentTab = tabPane.selectionModel.value.getSelectedItem
           val content = currentTab.content.value
           content match {
-            case mainContent: ExampleFileGeneratorView =>
+            case mainContent: ExampleFileGeneratorView2 =>
               mainContent.filePath = path
               if newFileSaved then {
                 currentTab.text = normalizeTabTitles(path)
@@ -82,7 +83,7 @@ class ExamplesSkin private (control: ExamplesView) extends SkinBase[ExamplesView
         case Action.AddTable(tableData) =>
           val content = tabPane.selectionModel.value.getSelectedItem.content.value
           content match {
-            case mainContent: ExampleFileGeneratorView =>
+            case mainContent: ExampleFileGeneratorView2 =>
               mainContent.addTableData(tableData)
               mainContent.selectTable(tableData.tag)
             case _ => // do nothing
@@ -115,7 +116,7 @@ class ExamplesSkin private (control: ExamplesView) extends SkinBase[ExamplesView
         case _ =>
           val content = tabPane.selectionModel.value.getSelectedItem.content.value
           content match {
-            case mainContent: ExampleFileGeneratorView =>
+            case mainContent: ExampleFileGeneratorView2 =>
               mainContent.action = nv
               control.action = Action.NoAction
             case mainContent: ConjugationsFileGeneratorView =>
@@ -141,13 +142,13 @@ class ExamplesSkin private (control: ExamplesView) extends SkinBase[ExamplesView
         case None       => createUntitledTitle
       }
 
-    val mainContent = createExamplesFileView(maybePath.orNull, exampleData)
+    val mainContent = createExamplesFileView2(maybePath.orNull, exampleData)
     control.exampleRequestProperty.bind(mainContent.exampleRequestProperty)
     val tab = new Tab {
       text = tabTitle
       userData = maybePath.getOrElse(Paths.get(tabTitle))
       content = mainContent
-      onCloseRequest = confirmCloseIfDirty(mainContent.dirty)
+      // onCloseRequest = confirmCloseIfDirty(mainContent.dirty) // TODO:
     }
     tabPane.getTabs.add(tab)
     tabPane.getSelectionModel.selectLast()
@@ -201,7 +202,7 @@ class ExamplesSkin private (control: ExamplesView) extends SkinBase[ExamplesView
       .toSeq
       .collect { case tab => tab.getContent }
       .collect {
-        case view: ExampleFileGeneratorView      => view.dirtyProperty
+        case view: ExampleFileGeneratorView2     => view.dirtyProperty
         case view: ConjugationsFileGeneratorView => view.dirtyProperty
       }
     if dirtyProperties.isEmpty then {
@@ -213,17 +214,13 @@ class ExamplesSkin private (control: ExamplesView) extends SkinBase[ExamplesView
     }
   }
 
-  private def createExamplesFileView(path: Path, exampleData: ExampleData) = {
-    val fileView = ExampleFileGeneratorView()
-    fileView.addExampleData(exampleData)
-    if Option(path).isDefined then {
-      fileView.filePath = path
-      fileView.markClean()
-    }
+  private def createExamplesFileView2(path: Path, exampleData: ExampleData) = {
+    val fileView = ExampleFileGeneratorView2()
+    fileView.exampleRequest = ExampleRequest(Option(path), exampleData)
     fileView
   }
 
-  private def bind(mainContent: ExampleFileGeneratorView): Unit = {
+  private def bind(mainContent: ExampleFileGeneratorView2): Unit = {
     control.fileType = FileType.Example
     control.dirtyPropertyWrapper.bind(mainContent.dirtyProperty)
     control.hasSelectedTablePropertyWrapper.bind(mainContent.selectedTableProperty.isNotNull)
