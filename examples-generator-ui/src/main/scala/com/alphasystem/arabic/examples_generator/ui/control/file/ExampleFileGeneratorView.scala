@@ -74,10 +74,12 @@ class ExampleFileGeneratorView extends ActionableControl {
     val nestedTableTags = exampleData.nested.getOrElse(Seq.empty).map(_.tag).map(Tag(_, TagType.Nested))
     tagsProperty.setAll(singleTableTags ++ nestedTableTags*)
   })
-  actionProperty.onChange((_, _, nv) => if nv != Action.NoAction then {
-    Option(activeView).foreach(_.action = nv)
-    action = Action.NoAction
-  })
+  actionProperty.onChange((_, _, nv) =>
+    if nv != Action.NoAction then {
+      Option(activeView).foreach(_.action = nv)
+      action = Action.NoAction
+    }
+  )
   setSkin(createDefaultSkin())
 
   def selectTable(value: String): Unit =
