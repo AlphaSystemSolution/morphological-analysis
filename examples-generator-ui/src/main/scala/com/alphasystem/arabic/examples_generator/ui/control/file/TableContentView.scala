@@ -5,18 +5,16 @@ package ui
 package control
 package file
 
-import examples_generator.model.{ ColumnData, RowData, TableData }
+import examples_generator.model.{ ColumnData, RowData }
 import scalafx.beans.property.ReadOnlyObjectProperty
 
-/** Contract for views that display and edit a table (single or nested). The parent
-  * [[ExampleFileGeneratorView]] delegates its selection state to whichever view is
-  * currently active, and the view reports table mutations back via [[onTableUpdated]].
+/** Contract for views that display and edit table content (single or nested). The parent
+  * [[ExampleFileGeneratorView]] delegates its row/column selection state to whichever view is
+  * currently active, and forwards actions to it. Each concrete view exposes its own write-back
+  * hook for mutations since the payload type differs per view.
   */
 trait TableContentView extends ActionableControl {
 
   def selectedRowProperty: ReadOnlyObjectProperty[RowData]
   def selectedColumnProperty: ReadOnlyObjectProperty[ColumnData]
-  def tableDataProperty: ReadOnlyObjectProperty[TableData]
-
-  private[file] var onTableUpdated: TableData => Unit
 }
