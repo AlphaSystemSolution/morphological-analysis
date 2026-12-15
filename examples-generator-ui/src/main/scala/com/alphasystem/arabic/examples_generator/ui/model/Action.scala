@@ -20,6 +20,7 @@ enum Action {
   case AddTable(tableData: TableData) extends Action
   case AddRow(insertPosition: InsertPosition) extends Action
   case AddColumn(columnData: ColumnData, insertPosition: InsertPosition) extends Action
+  case AddNestedTable(nestedTableData: NestedTableData) extends Action
   case UpdateColumn(columnData: ColumnData) extends Action
   case UpdateTable(tableProperties: TableProperties) extends Action
   case RemoveRow(rowId: UUID) extends Action

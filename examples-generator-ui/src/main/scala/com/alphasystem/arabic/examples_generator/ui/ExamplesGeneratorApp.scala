@@ -409,7 +409,7 @@ object ExamplesGeneratorApp extends JFXApp3 {
       case Some(Some(tableProperties: TableProperties)) =>
         val nestedTableData = NestedTableData(tableProperties)
         if newFile then mainContent.action = Action.NewNestedTable(nestedTableData)
-      /*else mainContent.action = Action.AddTable(tableData)*/
+        else mainContent.action = Action.AddNestedTable(nestedTableData)
       case _ => // do nothing
     }
   }
