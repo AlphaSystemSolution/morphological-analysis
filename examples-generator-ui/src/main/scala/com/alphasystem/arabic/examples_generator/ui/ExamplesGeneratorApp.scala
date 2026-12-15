@@ -181,7 +181,7 @@ object ExamplesGeneratorApp extends JFXApp3 {
       label = "Create Nested Table",
       keyAccelerator = Some(new KeyCodeCombination(KeyCode.T, KeyCombination.MetaDown, KeyCombination.ShiftDown)),
       icon = Some(new MaterialDesignIconView(MaterialDesignIcon.TABLE, DefaultIconSize)),
-      action = () => println("Nested")
+      action = addNestedTableAction
     )
     
     val button = new SplitMenuButton(singleTableButton, nestedTableButton) {
