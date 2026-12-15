@@ -34,11 +34,11 @@ class SingleTableView extends ActionableControl {
   def selectedRowProperty: ReadOnlyObjectProperty[RowData] = selectedRowPropertyWrapper.readOnlyProperty
   def selectedColumnProperty: ReadOnlyObjectProperty[ColumnData] = selectedColumnPropertyWrapper.readOnlyProperty
 
-  private[single] def selectRow(value: RowData): Unit = selectedRowPropertyWrapper.value = value
-  private[single] def clearRowSelection(): Unit = selectedRowPropertyWrapper.value = null
+  private[file] def selectRow(value: RowData): Unit = selectedRowPropertyWrapper.value = value
+  private[file] def clearRowSelection(): Unit = selectedRowPropertyWrapper.value = null
 
-  private[single] def selectColumn(value: ColumnData): Unit = selectedColumnPropertyWrapper.value = value
-  private[single] def clearColumnSelection(): Unit = selectedColumnPropertyWrapper.value = null
+  private[file] def selectColumn(value: ColumnData): Unit = selectedColumnPropertyWrapper.value = value
+  private[file] def clearColumnSelection(): Unit = selectedColumnPropertyWrapper.value = null
 
   override def createDefaultSkin(): Skin[?] = skin.SingleTableSkin(this)
 }

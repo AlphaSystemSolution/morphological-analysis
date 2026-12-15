@@ -10,13 +10,16 @@ package skin
 import examples_generator.model.{ TableData, TableProperties }
 import control.column.ColumnEditorDialog
 import control.table.TablePropertiesEditorDialog
-import ui.model.TreeNode
+import ui.model.{ Action, TreeNode }
 import arabic.fx.ui.util.{ DefaultGap, DefaultInsets, createLabel }
 import javafx.scene.control.SkinBase
 import scalafx.Includes.*
 import scalafx.geometry.Pos
 import scalafx.scene.control.{ Label, TitledPane, TreeView }
 import scalafx.scene.layout.{ BorderPane, GridPane, Priority, VBox }
+
+import java.util.UUID
+import scala.jdk.CollectionConverters.*
 
 private class SingleTableSkin(control: SingleTableView) extends SkinBase[SingleTableView](control) {
 
@@ -31,14 +34,44 @@ private class SingleTableSkin(control: SingleTableView) extends SkinBase[SingleT
     cellFactory = (_: TreeView[TreeNode]) => ExampleFileTreeCell(control)
   }
 
+  treeView
+    .getSelectionModel
+    .selectedItemProperty()
+    .onChange { (_, _, newItem) =>
+      Option(newItem).map(_.getValue) match {
+        case Some(TreeNode.TableNode(tableData)) =>
+          control.clearRowSelection()
+          control.clearColumnSelection()
+          control.action = Action.SelectTable(tableData.tableProperties)
+        case Some(TreeNode.RowNode(row, _)) =>
+          selectOwningRow(newItem)
+          control.clearColumnSelection()
+        case Some(TreeNode.ColumnNode(columnData, _)) =>
+          selectOwningRow(newItem)
+          control.selectColumn(columnData)
+        case Some(TreeNode.ColumnPropertiesNode(columnData)) =>
+          selectOwningRow(newItem)
+          control.selectColumn(columnData)
+        case _ =>
+          control.clearRowSelection()
+          control.clearColumnSelection()
+      }
+    }
+
   control
     .tableDataProperty
     .onChange((_, _, nv) => {
+      // capture selection before rebuilding the tree, since resetting the root
+      // clears the tree selection which clears the control's selection properties
+      val selectedRowId = Option(control.selectedRowProperty.value).map(_.id)
+      val selectedColumnId = Option(control.selectedColumnProperty.value).map(_.id)
       treeView.root = null
       propertiesGridContainer.children = Seq.empty
       if Option(nv).isDefined then {
         treeView.root = TreeNode.buildTree(nv)
         propertiesGridContainer.children = createPropertiesGrid(nv.tableProperties)
+        treeView.getSelectionModel.clearSelection()
+        restoreSelection(selectedRowId, selectedColumnId)
       }
     })
 
@@ -63,6 +96,39 @@ private class SingleTableSkin(control: SingleTableView) extends SkinBase[SingleT
   }
 
   getChildren.add(mainPanel)
+
+  private def restoreSelection(selectedRowId: Option[UUID], selectedColumnId: Option[UUID]): Unit =
+    Option(treeView.getRoot).foreach { root =>
+      val selectedItem =
+        (selectedRowId, selectedColumnId) match {
+          case (Some(rowId), Some(columnId)) =>
+            root
+              .getChildren
+              .asScala
+              .find(rowItem => valueId(rowItem).contains(rowId))
+              .flatMap(_.getChildren.asScala.find(columnItem => valueId(columnItem).contains(columnId)))
+          case (Some(rowId), None) =>
+            root.getChildren.asScala.find(rowItem => valueId(rowItem).contains(rowId))
+          case _ => None
+        }
+      selectedItem.foreach(treeView.getSelectionModel.select(_))
+    }
+
+  private def valueId(item: javafx.scene.control.TreeItem[TreeNode]): Option[UUID] =
+    Option(item).map(_.getValue).flatMap {
+      case TreeNode.RowNode(row, _)       => Some(row.id)
+      case TreeNode.ColumnNode(column, _) => Some(column.id)
+      case _                              => None
+    }
+
+  private def selectOwningRow(item: javafx.scene.control.TreeItem[TreeNode]): Unit = {
+    var current = item
+    while current != null && !current.getValue.isInstanceOf[TreeNode.RowNode] do current = current.getParent
+    if current != null then {
+      val rowId = current.getValue.asInstanceOf[TreeNode.RowNode].rowData.id
+      Option(control.tableData).toSeq.flatMap(_.row).find(_.id == rowId).foreach(control.selectRow)
+    }
+  }
 
   private def createPropertiesGrid(properties: TableProperties): GridPane = {
     val gridPane = new GridPane {
