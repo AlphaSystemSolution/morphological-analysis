@@ -10,29 +10,29 @@ import arabic.fx.ui.util.*
 import com.alphasystem.arabic.morphologicalengine.generator.model.ConjugationTemplate
 import ui.control.conjugations.full.ConjugationTemplateConfigurationEditorDialog
 import ui.control.conjugations.paired.PairedConjugationEditorDialog
-import examples_generator.morphologicalchart.{ PairedConjugation, SingleConjugation }
+import examples_generator.morphologicalchart.{PairedConjugation, SingleConjugation}
 import ui.control.conjugations.single.SingleConjugationEditorDialog
 import ui.control.examples_view.ExamplesView
-import ui.model.{ Action, FileType, InsertPosition, SaveFileRequest }
-import examples_generator.model.{ ColumnData, DataFile, NestedTableData, TableData, TableProperties, readDataFile }
-import de.jensd.fx.glyphs.fontawesome.{ FontAwesomeIcon, FontAwesomeIconView }
-import de.jensd.fx.glyphs.materialdesignicons.{ MaterialDesignIcon, MaterialDesignIconView }
+import ui.model.{Action, FileType, InsertPosition, SaveFileRequest}
+import examples_generator.model.{ColumnData, DataFile, NestedTableData, TableData, TableProperties, readDataFile}
+import de.jensd.fx.glyphs.fontawesome.{FontAwesomeIcon, FontAwesomeIconView}
+import de.jensd.fx.glyphs.materialdesignicons.{MaterialDesignIcon, MaterialDesignIconView}
 import org.slf4j.LoggerFactory
 import scalafx.Includes.*
 import scalafx.application.JFXApp3
-import scalafx.geometry.{ Orientation, Pos }
+import scalafx.geometry.{Orientation, Pos}
 import scalafx.scene.Scene
 import scalafx.scene.control.Alert.AlertType
 import scalafx.scene.control.ButtonBar.ButtonData
-import scalafx.scene.control.{ Alert, ButtonType, ChoiceDialog, Separator, ToolBar }
-import scalafx.scene.input.{ KeyCode, KeyCodeCombination, KeyCombination }
-import scalafx.scene.layout.{ BorderPane, VBox }
+import scalafx.scene.control.{Alert, ButtonType, ChoiceDialog, Separator, SplitMenuButton, ToolBar}
+import scalafx.scene.input.{KeyCode, KeyCodeCombination, KeyCombination}
+import scalafx.scene.layout.{BorderPane, VBox}
 import scalafx.stage.FileChooser.ExtensionFilter
-import scalafx.stage.{ FileChooser, Screen }
+import scalafx.stage.{FileChooser, Screen}
 
 import java.nio.file.Path
 import java.util.UUID
-import scala.util.{ Failure, Success, Try }
+import scala.util.{Failure, Success, Try}
 
 object ExamplesGeneratorApp extends JFXApp3 {
 
@@ -171,12 +171,28 @@ object ExamplesGeneratorApp extends JFXApp3 {
   }
 
   private lazy val addTableButton = {
-    val button = createToolBarButton(
-      icon = new MaterialDesignIconView(MaterialDesignIcon.TABLE, DefaultIconSize),
-      tooltipText = "Create new table",
-      action = addSingleTableAction // TODO:
+    val singleTableButton = createMenuItem(
+      label = "Create Single Table",
+      keyAccelerator = Some(new KeyCodeCombination(KeyCode.T, KeyCombination.MetaDown)),
+      icon = Some(new MaterialDesignIconView(MaterialDesignIcon.TABLE, DefaultIconSize)),
+      action = addSingleTableAction
     )
+    val nestedTableButton = createMenuItem(
+      label = "Create Nested Table",
+      keyAccelerator = Some(new KeyCodeCombination(KeyCode.T, KeyCombination.MetaDown, KeyCombination.ShiftDown)),
+      icon = Some(new MaterialDesignIconView(MaterialDesignIcon.TABLE, DefaultIconSize)),
+      action = () => println("Nested")
+    )
+    
+    val button = new SplitMenuButton(singleTableButton, nestedTableButton) {
+      graphic = new MaterialDesignIconView(MaterialDesignIcon.TABLE, DefaultIconSize)
+      onAction = _ => addSingleTableAction()
+    }
+    
+    singleTableButton.disableProperty().bind(mainContent.hasSelectedTableProperty.not)
+    nestedTableButton.disableProperty().bind(mainContent.hasSelectedTableProperty.not)
     button.disableProperty().bind(mainContent.hasSelectedTableProperty.not)
+    
     button
   }
 
