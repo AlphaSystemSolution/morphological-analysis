@@ -17,8 +17,8 @@ import scalafx.Includes.*
 import scalafx.geometry.Pos
 import scalafx.scene.layout.{ BorderPane, HBox, VBox }
 
-private class ExampleFileGeneratorSkin2(control: ExampleFileGeneratorView2)
-    extends SkinBase[ExampleFileGeneratorView2](control) {
+private class ExampleFileGeneratorSkin(control: ExampleFileGeneratorView)
+    extends SkinBase[ExampleFileGeneratorView](control) {
 
   private val columnEditorDialog = ColumnEditorDialog()
   private val tablePropertiesEditorDialog = TablePropertiesEditorDialog(true)
@@ -127,7 +127,7 @@ private class ExampleFileGeneratorSkin2(control: ExampleFileGeneratorView2)
   }
 }
 
-object ExampleFileGeneratorSkin2 {
-  private[file] def apply(control: ExampleFileGeneratorView2): ExampleFileGeneratorSkin2 =
-    new ExampleFileGeneratorSkin2(control)
+object ExampleFileGeneratorSkin {
+  private[file] def apply(control: ExampleFileGeneratorView): ExampleFileGeneratorSkin =
+    new ExampleFileGeneratorSkin(control)
 }

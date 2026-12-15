@@ -17,7 +17,7 @@ import java.util.UUID
 import java.util.concurrent.{ FutureTask, TimeUnit }
 import scala.jdk.CollectionConverters.*
 
-class ExampleFileGeneratorView2Spec extends FunSuite {
+class ExampleFileGeneratorViewSpec extends FunSuite {
 
   private def onFx[A](body: => A): A = {
     ConjugationsSpec.initialize()
@@ -37,7 +37,7 @@ class ExampleFileGeneratorView2Spec extends FunSuite {
 
   test("combobox is present and populated when example data is added") {
     onFx {
-      val view = ExampleFileGeneratorView2()
+      val view = ExampleFileGeneratorView()
       view.exampleRequest = ExampleRequest(None, ExampleData(examples = Some(Seq(table("a"), table("b")))))
       val nodes = descendants(view)
       println(s"==== total nodes: ${nodes.size}")
