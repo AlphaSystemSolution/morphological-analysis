@@ -53,14 +53,29 @@ package object util {
       onAction = _ => action()
     }
 
-  def createMenuItem(label: String, keyAccelerator: KeyCodeCombination, action: () => Unit): MenuItem = 
+  def createMenuItem[T <: Enum[T] & GlyphIcons, V <: GlyphIcon[T]](
+    label: String,
+    keyAccelerator: Option[KeyCodeCombination],
+    icon: Option[V],
+    action: () => Unit
+  ): MenuItem = {
+    require(label.nonEmpty || icon.isDefined)
+    new MenuItem() {
+      text = label
+      graphic = icon.orNull
+      accelerator = keyAccelerator.orNull
+      onAction = _ => action()
+    }
+  }
+
+  def createMenuItem(label: String, keyAccelerator: KeyCodeCombination, action: () => Unit): MenuItem =
     new MenuItem() {
       text = label
       accelerator = keyAccelerator
       onAction = _ => action()
     }
 
-  def createMenuItem(label: String, action: () => Unit): MenuItem = 
+  def createMenuItem(label: String, action: () => Unit): MenuItem =
     new MenuItem() {
       text = label
       onAction = _ => action()
