@@ -6,6 +6,7 @@ package control
 package file
 package skin
 
+import control.file.nested.NestedTableView
 import control.file.single.SingleTableView
 import ui.model.{ Tag, TagType }
 import arabic.fx.ui.util.{ DefaultGap, DefaultInsets, createEmptyPanel, createLabel }
@@ -19,6 +20,7 @@ private class ExampleFileGeneratorSkin(control: ExampleFileGeneratorView)
 
   private val tagComboBox = TagComboBox(control.tagsProperty)
   private val singleTableView = SingleTableView()
+  private val nestedTableView = NestedTableView()
   private var syncingTag = false
 
   singleTableView.onTableUpdated = control.applyUpdatedTable
@@ -38,12 +40,22 @@ private class ExampleFileGeneratorSkin(control: ExampleFileGeneratorView)
     }
   }
 
+  control.selectedNestedTableProperty.onChange { (_, _, nv) =>
+    Option(nv).foreach { nestedTable =>
+      val tag = control.tagsProperty.find(_.name == nestedTable.tag).getOrElse(Tag(nestedTable.tag, TagType.Nested))
+      syncingTag = true
+      try tagComboBox.getSelectionModel.select(tag)
+      finally syncingTag = false
+      updateContent(tag)
+    }
+  }
+
   control
     .exampleRequestProperty
     .onChange((_, _, _) => {
       val tags = control.tagsProperty
       val current = Option(tagComboBox.getSelectionModel.getSelectedItem).map(_.name)
-      val target = current.flatMap(name => tags.find(_.name == name)).orElse(tags.find(_.tagType == TagType.Single))
+      val target = current.flatMap(name => tags.find(_.name == name)).orElse(tags.headOption)
       target.foreach { tag =>
         syncingTag = true
         try tagComboBox.getSelectionModel.select(tag)
@@ -85,11 +97,22 @@ private class ExampleFileGeneratorSkin(control: ExampleFileGeneratorView)
             control.activeView = singleTableView
             control.selectTable(tag.name)
             if singleTableView.tableData ne tableData then singleTableView.tableData = tableData
+            mainPane.getChildren.remove(nestedTableView)
             if !mainPane.getChildren.contains(singleTableView) then mainPane.getChildren.add(singleTableView)
           }
       case TagType.Nested =>
-        // TODO: swap in the nested-table view; for now just remove the single view
-        mainPane.getChildren.remove(singleTableView)
+        control
+          .exampleRequest
+          .flatMap(_.exampleData.nested)
+          .getOrElse(Seq.empty)
+          .find(_.tag == tag.name)
+          .foreach { nestedTableData =>
+            control.activeView = nestedTableView
+            if nestedTableView.nestedTable ne nestedTableData then nestedTableView.nestedTable = nestedTableData
+            if !control.selectedNestedTableProperty.value.eq(nestedTableData) then control.selectNestedTable(tag.name)
+            mainPane.getChildren.remove(singleTableView)
+            if !mainPane.getChildren.contains(nestedTableView) then mainPane.getChildren.add(nestedTableView)
+          }
     }
 }
 

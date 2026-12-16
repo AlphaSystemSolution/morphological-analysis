@@ -20,7 +20,8 @@ class NestedTableView extends ActionableControl with TableContentView {
   private val tableBuildersProperty = ObservableBuffer[TableBuilder]()
 
   nestedTableProperty.onChange((_, _, nv) =>
-    if Option(nv).isDefined then tableBuildersProperty.addAll(tableBuildersProperty)
+    if Option(nv).isDefined then tableBuildersProperty.setAll(nv.tables.map(TableBuilder(_))*)
+    else tableBuildersProperty.clear()
   )
 
   override def selectedRowProperty: ReadOnlyObjectProperty[RowData] = selectedRowPropertyWrapper.readOnlyProperty

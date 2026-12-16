@@ -5,7 +5,7 @@ package ui
 package control
 package file
 
-import examples_generator.model.{ ColumnData, ExampleData, RowData, TableData }
+import examples_generator.model.{ ColumnData, ExampleData, NestedTableData, RowData, TableData }
 import ui.model.{ Action, ExampleRequest, Tag, TagType }
 import javafx.scene.control.Skin
 import scalafx.beans.property.{
@@ -24,6 +24,8 @@ class ExampleFileGeneratorView extends ActionableControl {
   val exampleRequestProperty: ObjectProperty[Option[ExampleRequest]] =
     new ObjectProperty[Option[ExampleRequest]](this, " exampleRequest")
   private val selectedTablePropertyWrapper = new ReadOnlyObjectWrapper[TableData](this, "selectedTable")
+  private val selectedNestedTablePropertyWrapper =
+    new ReadOnlyObjectWrapper[NestedTableData](this, "selectedNestedTable")
   private val selectedRowPropertyImpl = new ObjectProperty[RowData](this, "selectedRow")
   private val selectedColumnPropertyImpl = new ObjectProperty[ColumnData](this, "selectedColumn")
   private val dirtyPropertyWrapper = new ReadOnlyBooleanWrapper(this, "dirty", false)
@@ -57,8 +59,11 @@ class ExampleFileGeneratorView extends ActionableControl {
     exampleRequest.map(_.copy(path = Some(value))).getOrElse(ExampleRequest(None, ExampleData()))
 
   def tableData: Seq[TableData] = exampleRequest.flatMap(_.exampleData.examples).getOrElse(Seq.empty)
+  def nestedTableData: Seq[NestedTableData] = exampleRequest.flatMap(_.exampleData.nested).getOrElse(Seq.empty)
 
   def selectedTableProperty: ReadOnlyObjectProperty[TableData] = selectedTablePropertyWrapper.readOnlyProperty
+  def selectedNestedTableProperty: ReadOnlyObjectProperty[NestedTableData] =
+    selectedNestedTablePropertyWrapper.readOnlyProperty
   def selectedRowProperty: ReadOnlyObjectProperty[RowData] = selectedRowPropertyImpl
   def selectedColumnProperty: ReadOnlyObjectProperty[ColumnData] = selectedColumnPropertyImpl
   def dirtyProperty: ReadOnlyBooleanProperty = dirtyPropertyWrapper.readOnlyProperty
@@ -84,13 +89,33 @@ class ExampleFileGeneratorView extends ActionableControl {
 
   def selectTable(value: String): Unit =
     tableData.find(_.tableProperties.tag == value) match {
-      case Some(tableData) => selectedTablePropertyWrapper.value = tableData
-      case None            => throw new RuntimeException(s"Table ($value) does not exists")
+      case Some(tableData) =>
+        selectedNestedTablePropertyWrapper.value = null
+        selectedTablePropertyWrapper.value = tableData
+      case None => throw new RuntimeException(s"Table ($value) does not exists")
+    }
+
+  def selectNestedTable(value: String): Unit =
+    nestedTableData.find(_.tag == value) match {
+      case Some(nestedTableData) =>
+        selectedTablePropertyWrapper.value = null
+        selectedNestedTablePropertyWrapper.value = nestedTableData
+      case None => throw new RuntimeException(s"Table ($value) does not exists")
     }
 
   def addTableData(value: TableData): Unit = {
     val maybePath = filePath
-    exampleRequest = ExampleRequest(maybePath, ExampleData(examples = Some(tableData :+ value)))
+    exampleRequest = exampleRequest
+      .map(request => request.copy(exampleData = request.exampleData.copy(examples = Some(tableData :+ value))))
+      .getOrElse(ExampleRequest(maybePath, ExampleData(examples = Some(tableData :+ value))))
+    dirtyPropertyWrapper.value = true
+  }
+
+  def addNestedTableData(value: NestedTableData): Unit = {
+    val maybePath = filePath
+    exampleRequest = exampleRequest
+      .map(request => request.copy(exampleData = request.exampleData.copy(nested = Some(nestedTableData :+ value))))
+      .getOrElse(ExampleRequest(maybePath, ExampleData(nested = Some(nestedTableData :+ value))))
     dirtyPropertyWrapper.value = true
   }
 

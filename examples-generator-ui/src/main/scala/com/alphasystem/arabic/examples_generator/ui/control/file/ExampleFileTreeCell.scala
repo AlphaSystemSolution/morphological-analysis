@@ -236,6 +236,7 @@ class ExampleFileTreeCell(control: ActionableControl) extends JTreeCell[TreeNode
         val treeItem = getTreeItem
         if Option(treeItem).isDefined then {
           treeItem.getValue match {
+            case TreeNode.NestedTableNode(_)      => // to be implemented
             case TreeNode.TableNode(tableData)    => // to be implemented
             case TreeNode.RowNode(row, _)         => control.action = Action.RemoveRow(row.id)
             case TreeNode.ColumnNode(column, _)   => control.action = Action.RemoveColumn(column.id)

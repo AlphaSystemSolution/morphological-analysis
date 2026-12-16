@@ -6,11 +6,11 @@ package control
 package file
 
 import com.alphasystem.arabic.examples_generator.ui.model.{ Action, ExampleRequest, InsertPosition, Tag }
-import examples_generator.model.{ ExampleData, TableColumnInfo, TableData, TableProperties }
+import examples_generator.model.{ ExampleData, NestedTableData, TableColumnInfo, TableData, TableProperties }
 import ui.utils.ConjugationsSpec
 import javafx.application.Platform
 import javafx.scene.{ Node, Parent }
-import javafx.scene.control.ComboBox
+import javafx.scene.control.{ ComboBox, TreeView }
 import munit.FunSuite
 
 import java.util.UUID
@@ -61,6 +61,26 @@ class ExampleFileGeneratorViewSpec extends FunSuite {
       val rowsAfter = view.exampleRequest.get.exampleData.examples.get.head.row.size
       assertEquals(rowsAfter, rowsBefore + 1)
       assert(view.dirty)
+    }
+  }
+
+  test("addNestedTableData appends to nested data, selects it, and renders the nested table view") {
+    onFx {
+      val view = ExampleFileGeneratorView()
+      view.exampleRequest = ExampleRequest(None, ExampleData(examples = Some(Seq(table("a")))))
+      view.markClean()
+      val nestedTableData =
+        NestedTableData(UUID.randomUUID(), "nested", false, Seq(table("n1"), table("n2")))
+      view.addNestedTableData(nestedTableData)
+      view.selectNestedTable("nested")
+      assertEquals(view.exampleRequest.get.exampleData.nested.get.toSeq, Seq(nestedTableData))
+      assert(view.dirty)
+      assertEquals(view.selectedNestedTableProperty.value, nestedTableData)
+      val nodes = descendants(view)
+      assert(
+        nodes.exists(_.isInstanceOf[TreeView[?]]),
+        "nested table TreeView not found in scene graph"
+      )
     }
   }
 }

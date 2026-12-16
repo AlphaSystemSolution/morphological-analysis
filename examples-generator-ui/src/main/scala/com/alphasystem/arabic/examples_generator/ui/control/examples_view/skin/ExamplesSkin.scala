@@ -89,7 +89,14 @@ class ExamplesSkin private (control: ExamplesView) extends SkinBase[ExamplesView
             case _ => // do nothing
           }
 
-        case Action.AddNestedTable(nestedTableData) => // TODO:
+        case Action.AddNestedTable(nestedTableData) =>
+          val content = tabPane.selectionModel.value.getSelectedItem.content.value
+          content match {
+            case mainContent: ExampleFileGeneratorView =>
+              mainContent.addNestedTableData(nestedTableData)
+              mainContent.selectNestedTable(nestedTableData.tag)
+            case _ => // do nothing
+          }
 
         case Action.NewConjugationFile => addConjugationsTab(None, Conjugations())
 
@@ -225,7 +232,9 @@ class ExamplesSkin private (control: ExamplesView) extends SkinBase[ExamplesView
   private def bind(mainContent: ExampleFileGeneratorView): Unit = {
     control.fileType = FileType.Example
     control.dirtyPropertyWrapper.bind(mainContent.dirtyProperty)
-    control.hasSelectedTablePropertyWrapper.bind(mainContent.selectedTableProperty.isNotNull)
+    control
+      .hasSelectedTablePropertyWrapper
+      .bind(mainContent.selectedTableProperty.isNotNull.or(mainContent.selectedNestedTableProperty.isNotNull))
     control.hasSelectedColumnPropertyWrapper.bind(mainContent.selectedColumnProperty.isNotNull)
     control.exampleRequestProperty.bind(mainContent.exampleRequestProperty)
   }
