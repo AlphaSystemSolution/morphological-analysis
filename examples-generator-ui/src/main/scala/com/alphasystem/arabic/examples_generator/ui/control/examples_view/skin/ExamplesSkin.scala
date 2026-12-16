@@ -64,7 +64,8 @@ class ExamplesSkin private (control: ExamplesView) extends SkinBase[ExamplesView
 
         case Action.NewExampleFile(tableData) => addExampleTab(None, ExampleData(examples = Some(Seq(tableData))))
 
-        case Action.NewNestedTable(nestedTableData) => // TODO:
+        case Action.NewNestedTable(nestedTableData) =>
+          addExampleTab(None, ExampleData(nested = Some(Seq(nestedTableData))))
 
         case Action.SaveExampleFile(ExampleRequest(Some(path), _, newFileSaved)) =>
           val currentTab = tabPane.selectionModel.value.getSelectedItem

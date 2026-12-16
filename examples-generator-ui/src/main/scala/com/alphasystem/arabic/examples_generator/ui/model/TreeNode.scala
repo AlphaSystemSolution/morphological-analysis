@@ -15,6 +15,7 @@ enum TreeNode:
   case ColumnPropertiesNode(column: ColumnData)
 
   def label: String = this match
+    case NestedTableNode(ntd)    => ntd.tag
     case TableNode(td)           => td.tag
     case RowNode(_, idx)         => s"Row ${idx + 1}"
     case ColumnNode(_, idx)      => s"Column ${idx + 1}"
