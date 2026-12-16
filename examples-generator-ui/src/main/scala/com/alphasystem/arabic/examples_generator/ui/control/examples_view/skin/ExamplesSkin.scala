@@ -90,7 +90,7 @@ class ExamplesSkin private (control: ExamplesView) extends SkinBase[ExamplesView
           }
 
         case Action.AddNestedTable(nestedTableData) => // TODO:
-        
+
         case Action.NewConjugationFile => addConjugationsTab(None, Conjugations())
 
         case Action.OpenConjugationsFile(filePath, conjugations) =>
