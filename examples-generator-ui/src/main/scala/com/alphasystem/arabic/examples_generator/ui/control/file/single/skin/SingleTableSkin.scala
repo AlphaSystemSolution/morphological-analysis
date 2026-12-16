@@ -167,63 +167,31 @@ private class SingleTableSkin(control: SingleTableView) extends SkinBase[SingleT
 
     var row = 0
     gridPane.add(createLabel("Tag:"), 0, row)
-    gridPane.add(
-      new Label {
-        text = properties.tag
-      },
-      1,
-      row
-    )
+    gridPane.add(new Label(properties.tag), 1, row)
 
     row += 1
     gridPane.add(createLabel("Columns:"), 0, row)
-    gridPane.add(
-      new Label {
-        text = properties.columnString
-      },
-      1,
-      row
-    )
+    gridPane.add(new Label(properties.columnString), 1, row)
 
     row += 1
     gridPane.add(createLabel("Table Width:"), 0, row)
-    gridPane.add(
-      new Label {
-        text = properties.tableWidth.toString
-      },
-      1,
-      row
-    )
+    gridPane.add(new Label(properties.tableWidth.toString), 1, row)
 
     row += 1
     gridPane.add(createLabel("Frame:"), 0, row)
-    gridPane.add(
-      new Label {
-        text = properties.frame.toString
-      },
-      1,
-      row
-    )
+    gridPane.add(new Label(properties.frame.toString), 1, row)
 
     row += 1
     gridPane.add(createLabel("Grid:"), 0, row)
-    gridPane.add(
-      new Label {
-        text = properties.grid.toString
-      },
-      1,
-      row
-    )
+    gridPane.add(new Label(properties.grid.toString), 1, row)
 
     row += 1
     gridPane.add(createLabel("Role:"), 0, row)
-    gridPane.add(
-      new Label {
-        text = properties.role.getOrElse("None")
-      },
-      1,
-      row
-    )
+    gridPane.add(new Label(properties.role.getOrElse("None")), 1, row)
+
+    row += 1
+    gridPane.add(createLabel("Unbreakable table:"), 0, row)
+    gridPane.add(new Label(properties.unbreakable.getOrElse(fale).toString), 1, row)
 
     gridPane
   }
