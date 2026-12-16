@@ -37,7 +37,7 @@ object RowData {
     new RowData(UUID.randomUUID(), Seq(ColumnData(UUID.randomUUID(), ColumnType.Other, "{nbsp}")))
 }
 
-case class NestedTableData(tag: String, unbreakable: Boolean, tables: Seq[TableData]) {
+case class NestedTableData(id: UUID, tag: String, unbreakable: Boolean, tables: Seq[TableData]) {
   require(tag.nonEmpty, "Tag cannot be empty string")
   require(tables.nonEmpty && tables.length > 1, "Tables cannot be empty")
 
@@ -57,7 +57,7 @@ object NestedTableData {
           )
         )
       )
-    NestedTableData(tableProperties.tag, tableProperties.unbreakable.getOrElse(false), tables)
+    NestedTableData(UUID.randomUUID(), tableProperties.tag, tableProperties.unbreakable.getOrElse(false), tables)
   }
 }
 
