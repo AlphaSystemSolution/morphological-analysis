@@ -52,7 +52,7 @@ class TablePropertiesEditorView(val singleTableType: Boolean) extends Control {
   def tableWidth: String = tableWidthProperty.value
   private[table] def tableWidth_=(value: String): Unit = tableWidthProperty.value = value
 
-  def numOfInnerTables: String = numOfInnerTablesProperty.value
+  private def numOfInnerTables: String = numOfInnerTablesProperty.value
   private[table] def numOfInnerTables_=(value: String): Unit = numOfInnerTablesProperty.value = value
 
   def frame: Frame = frameProperty.value
@@ -88,7 +88,9 @@ class TablePropertiesEditorView(val singleTableType: Boolean) extends Control {
       tableWidth = Try(tableWidth.toInt).getOrElse(100),
       frame = frame,
       grid = grid,
-      role = if role.isEmpty then None else Some(role)
+      role = if role.isEmpty then None else Some(role),
+      numOfInnerTables = Try(numOfInnerTables.toInt).toOption,
+      unbreakable = if unbreakable then Some(true) else None
     )
 
   def tableProperties_=(value: TableProperties): Unit = {
