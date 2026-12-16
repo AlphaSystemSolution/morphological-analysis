@@ -14,6 +14,7 @@ case class TableProperties(
   role: Option[String] = None,
   numOfInnerTables: Option[Int] = None,
   unbreakable: Option[Boolean] = None) {
+  require(tag.nonEmpty, "Tag cannot be empty string")
   require(columns.nonEmpty, "Columns cannot be empty")
 
   lazy val columnString: String = {
