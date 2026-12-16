@@ -346,3 +346,7 @@ class TableBuilder(_tableData: TableData) {
       coveredBy = coveredBy
     )
 }
+
+object TableBuilder {
+  def apply(tableData: TableData): TableBuilder = new TableBuilder(tableData)
+}
