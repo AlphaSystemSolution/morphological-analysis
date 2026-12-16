@@ -24,7 +24,7 @@ object ExampleFileGenerator {
       val separator = if nestedTable then "!" else "|"
       val tableProperties = tableData.tableProperties
       val tag = tableProperties.tag
-      if tag.nonEmpty then buffer.addOne(s"// tag::$tag[]")
+      if !nestedTable then buffer.addOne(s"// tag::$tag[]")
       tableProperties.role.foreach(role => buffer.addOne(s"[.$role]"))
       buffer.addOne(tableData.tableDeceleration(separator)).addOne(s"$separator===").addOne("")
       tableData

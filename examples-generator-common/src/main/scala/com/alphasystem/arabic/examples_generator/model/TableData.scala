@@ -48,11 +48,11 @@ object NestedTableData {
   def apply(tableProperties: TableProperties): NestedTableData = {
     val numOfInnerTables = tableProperties.numOfInnerTables.getOrElse(0)
     val tables =
-      (0 until numOfInnerTables).map(_ =>
+      (1 to numOfInnerTables).map(index =>
         TableData(
           id = UUID.randomUUID(),
           tableProperties = TableProperties(
-            tag = "",
+            tag = s"table-$index",
             columns = tableProperties.columns
           )
         )
