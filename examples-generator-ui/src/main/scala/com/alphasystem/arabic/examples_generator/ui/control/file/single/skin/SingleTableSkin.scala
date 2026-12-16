@@ -191,7 +191,7 @@ private class SingleTableSkin(control: SingleTableView) extends SkinBase[SingleT
 
     row += 1
     gridPane.add(createLabel("Unbreakable table:"), 0, row)
-    gridPane.add(new Label(properties.unbreakable.getOrElse(fale).toString), 1, row)
+    gridPane.add(new Label(properties.unbreakable.getOrElse(false).toString), 1, row)
 
     gridPane
   }
