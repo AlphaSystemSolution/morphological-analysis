@@ -51,6 +51,7 @@ class SingleTableView extends ActionableControl with TableContentView {
 
   def selectedRowProperty: ReadOnlyObjectProperty[RowData] = selectedRowPropertyWrapper.readOnlyProperty
   def selectedColumnProperty: ReadOnlyObjectProperty[ColumnData] = selectedColumnPropertyWrapper.readOnlyProperty
+  override def columnsEditable: Boolean = true
 
   private[file] def selectRow(value: RowData): Unit = selectedRowPropertyWrapper.value = value
   private[file] def clearRowSelection(): Unit = selectedRowPropertyWrapper.value = null

@@ -50,6 +50,7 @@ class NestedTableView extends ActionableControl with TableContentView {
   override def selectedRowProperty: ReadOnlyObjectProperty[RowData] = selectedRowPropertyWrapper.readOnlyProperty
   override def selectedColumnProperty: ReadOnlyObjectProperty[ColumnData] =
     selectedColumnPropertyWrapper.readOnlyProperty
+  override def columnsEditable: Boolean = false
 
   def nestedTable: NestedTableData = nestedTableProperty.value
   def nestedTable_=(value: NestedTableData): Unit = nestedTableProperty.value = value

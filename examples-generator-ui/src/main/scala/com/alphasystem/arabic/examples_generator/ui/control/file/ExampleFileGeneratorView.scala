@@ -46,7 +46,7 @@ class ExampleFileGeneratorView extends ActionableControl {
     selectedColumnPropertyImpl.value = null
     Option(nv).foreach { v =>
       selectedRowPropertyImpl.bind(v.selectedRowProperty)
-      selectedColumnPropertyImpl.bind(v.selectedColumnProperty)
+      if v.columnsEditable then selectedColumnPropertyImpl.bind(v.selectedColumnProperty)
     }
   })
 

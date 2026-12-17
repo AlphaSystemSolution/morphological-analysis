@@ -16,4 +16,9 @@ trait TableContentView extends ActionableControl {
 
   def selectedRowProperty: ReadOnlyObjectProperty[RowData]
   def selectedColumnProperty: ReadOnlyObjectProperty[ColumnData]
+
+  /** Whether columns may be structurally added/removed in this view. Nested tables have a fixed column layout, so
+    * column add/remove actions are disabled there.
+    */
+  def columnsEditable: Boolean
 }
