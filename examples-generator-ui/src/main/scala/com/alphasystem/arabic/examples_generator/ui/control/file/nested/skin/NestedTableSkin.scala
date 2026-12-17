@@ -7,11 +7,11 @@ package file
 package nested
 package skin
 
-import com.alphasystem.arabic.examples_generator.model.{ ColumnData, TableProperties }
-import com.alphasystem.arabic.examples_generator.ui.control.column.ColumnEditorDialog
-import com.alphasystem.arabic.examples_generator.ui.control.table.TablePropertiesEditorDialog
-import com.alphasystem.arabic.examples_generator.ui.model.{ Action, TreeNode }
-import com.alphasystem.arabic.fx.ui.util.{ DefaultGap, DefaultInsets, createLabel }
+import examples_generator.model.{ ColumnData, TableProperties }
+import control.column.ColumnEditorDialog
+import control.table.TablePropertiesEditorDialog
+import ui.model.{ Action, TreeNode }
+import arabic.fx.ui.util.{ DefaultGap, DefaultInsets, createLabel }
 import javafx.scene.control.SkinBase
 import scalafx.Includes.*
 import scalafx.geometry.Pos

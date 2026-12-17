@@ -6,9 +6,9 @@ package control
 package file
 package nested
 
-import com.alphasystem.arabic.examples_generator.model.{ ColumnData, NestedTableData, RowData, TableData, TableProperties }
-import com.alphasystem.arabic.examples_generator.ui.model.{ Action, InsertPosition }
-import com.alphasystem.arabic.examples_generator.ui.utils.TableBuilder
+import examples_generator.model.{ ColumnData, NestedTableData, RowData, TableData, TableProperties }
+import ui.model.{ Action, InsertPosition }
+import ui.utils.TableBuilder
 import javafx.scene.control.Skin
 import scalafx.beans.property.{ ObjectProperty, ReadOnlyObjectProperty, ReadOnlyObjectWrapper }
 import scalafx.collections.ObservableBuffer
