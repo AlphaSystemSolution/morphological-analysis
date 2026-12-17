@@ -100,7 +100,10 @@ class ExampleFileTreeCell(control: ActionableControl) extends JTreeCell[TreeNode
         case TreeNode.ColumnNode(_, _) =>
           label.text = item.label
           setGraphic(hBox)
-          setContextMenu(columnContextMenu)
+          control match {
+            case _: nested.NestedTableView => // column addition not supported in nested tables
+            case _                         => setContextMenu(columnContextMenu)
+          }
 
         case _ =>
           label.text = item.label
