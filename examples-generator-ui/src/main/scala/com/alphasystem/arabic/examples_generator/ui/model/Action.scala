@@ -24,6 +24,7 @@ enum Action {
   case UpdateColumn(columnData: ColumnData) extends Action
   case UpdateTable(tableProperties: TableProperties) extends Action
   case RemoveRow(rowId: UUID) extends Action
+  case RemoveTable(tableId: UUID) extends Action
   case RemoveColumn(columnId: UUID) extends Action
   case SelectTable(tableProperties: TableProperties) extends Action
   case SelectColumn(columnData: ColumnData) extends Action

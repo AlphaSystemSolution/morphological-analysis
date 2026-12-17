@@ -18,6 +18,7 @@ import scalafx.beans.property.{
 import scalafx.collections.ObservableBuffer
 
 import java.nio.file.Path
+import java.util.UUID
 
 class ExampleFileGeneratorView extends ActionableControl {
 
@@ -128,6 +129,33 @@ class ExampleFileGeneratorView extends ActionableControl {
   private[file] def applyUpdatedNestedTable(updatedTable: NestedTableData): Unit = {
     updateNestedTableData(updatedTable)
     selectedNestedTablePropertyWrapper.value = updatedTable
+    dirtyPropertyWrapper.value = true
+  }
+
+  private[file] def removeTableData(id: UUID): Unit = {
+    exampleRequest = exampleRequest
+      .map(request =>
+        request.copy(exampleData =
+          request
+            .exampleData
+            .copy(examples = Some(request.exampleData.examples.getOrElse(Seq.empty).filterNot(_.id == id)))
+        )
+      )
+      .orNull
+    if Option(selectedTablePropertyWrapper.value).exists(_.id == id) then selectedTablePropertyWrapper.value = null
+    dirtyPropertyWrapper.value = true
+  }
+
+  private[file] def removeNestedTableData(id: UUID): Unit = {
+    exampleRequest = exampleRequest
+      .map(request =>
+        request.copy(exampleData =
+          request.exampleData.copy(nested = Some(request.exampleData.nested.getOrElse(Seq.empty).filterNot(_.id == id)))
+        )
+      )
+      .orNull
+    if Option(selectedNestedTablePropertyWrapper.value).exists(_.id == id) then
+      selectedNestedTablePropertyWrapper.value = null
     dirtyPropertyWrapper.value = true
   }
 

@@ -75,11 +75,13 @@ private class SingleTableSkin(control: SingleTableView) extends SkinBase[SingleT
       // clears the tree selection which clears the control's selection properties
       val selectedRowId = Option(control.selectedRowProperty.value).map(_.id)
       val selectedColumnId = Option(control.selectedColumnProperty.value).map(_.id)
+      val expanded = expandedKeys(treeView.getRoot)
       treeView.root = null
       propertiesGridContainer.children = Seq.empty
       if Option(nv).isDefined then {
         treeView.root = TreeNode.buildTree(nv)
         propertiesGridContainer.children = createPropertiesGrid(nv.tableProperties)
+        restoreExpansion(treeView.getRoot, expanded)
         treeView.getSelectionModel.clearSelection()
         restoreSelection(selectedRowId, selectedColumnId)
       }
@@ -122,6 +124,33 @@ private class SingleTableSkin(control: SingleTableView) extends SkinBase[SingleT
           case _ => None
         }
       selectedItem.foreach(treeView.getSelectionModel.select(_))
+    }
+
+  private def expandedKeys(root: javafx.scene.control.TreeItem[TreeNode]): Set[(String, UUID)] = {
+    def walk(item: javafx.scene.control.TreeItem[TreeNode]): Set[(String, UUID)] =
+      item.getChildren.asScala.toSet.flatMap(walk) ++
+        (if item.isExpanded then nodeKey(item).toSet else Set.empty)
+    Option(root).toSet.flatMap(walk)
+  }
+
+  private def restoreExpansion(
+    root: javafx.scene.control.TreeItem[TreeNode],
+    keys: Set[(String, UUID)]
+  ): Unit = {
+    def walk(item: javafx.scene.control.TreeItem[TreeNode]): Unit = {
+      if nodeKey(item).exists(keys.contains) then item.setExpanded(true)
+      item.getChildren.asScala.foreach(walk)
+    }
+    Option(root).foreach(walk)
+  }
+
+  private def nodeKey(item: javafx.scene.control.TreeItem[TreeNode]): Option[(String, UUID)] =
+    Option(item).map(_.getValue).flatMap {
+      case TreeNode.NestedTableNode(data)   => Some("nested" -> data.id)
+      case TreeNode.TableNode(data)         => Some("table" -> data.id)
+      case TreeNode.RowNode(row, _)         => Some("row" -> row.id)
+      case TreeNode.ColumnNode(column, _)   => Some("column" -> column.id)
+      case TreeNode.ColumnPropertiesNode(c) => Some("column-properties" -> c.id)
     }
 
   private def valueId(item: javafx.scene.control.TreeItem[TreeNode]): Option[UUID] =

@@ -97,4 +97,39 @@ class ExampleFileGeneratorViewSpec extends FunSuite {
       assert(view.dirty)
     }
   }
+
+  test("RemoveRow on a nested table removes the row at the same index in every inner table") {
+    onFx {
+      val view = ExampleFileGeneratorView()
+      val nestedTableData =
+        NestedTableData(UUID.randomUUID(), "nested", false, Seq(table("n1"), table("n2")))
+      view.exampleRequest = ExampleRequest(None, ExampleData(nested = Some(Seq(nestedTableData))))
+      view.action = Action.AddRow(InsertPosition.After)
+      view.action = Action.AddRow(InsertPosition.After)
+      val rowId = view.exampleRequest.get.exampleData.nested.get.head.tables.head.row.head.id
+      view.action = Action.RemoveRow(rowId)
+      val tablesAfter = view.exampleRequest.get.exampleData.nested.get.head.tables
+      assertEquals(tablesAfter.map(_.row.size), Seq(1, 1))
+    }
+  }
+
+  test("RemoveTable removes a single table and a whole nested table from the file model") {
+    onFx {
+      val view = ExampleFileGeneratorView()
+      val single = table("a")
+      val nestedTableData =
+        NestedTableData(UUID.randomUUID(), "nested", false, Seq(table("n1"), table("n2")))
+      view.exampleRequest = ExampleRequest(
+        None,
+        ExampleData(examples = Some(Seq(single)), nested = Some(Seq(nestedTableData)))
+      )
+      view.markClean()
+      view.action = Action.RemoveTable(single.id)
+      view.action = Action.RemoveTable(nestedTableData.id)
+      val exampleData = view.exampleRequest.get.exampleData
+      assert(exampleData.examples.get.isEmpty)
+      assert(exampleData.nested.get.isEmpty)
+      assert(view.dirty)
+    }
+  }
 }

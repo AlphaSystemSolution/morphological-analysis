@@ -23,6 +23,7 @@ class SingleTableView extends ActionableControl with TableContentView {
   private val selectedColumnPropertyWrapper = new ReadOnlyObjectWrapper[ColumnData](this, "selectedColumn")
 
   private[file] var onTableUpdated: TableData => Unit = _ => ()
+  private[file] var onRemoveTable: UUID => Unit = _ => ()
 
   setSkin(createDefaultSkin())
 
@@ -30,13 +31,16 @@ class SingleTableView extends ActionableControl with TableContentView {
   tableDataProperty.onChange((_, _, nv) => if Option(nv).isDefined then tableBuilder = TableBuilder(nv))
   actionProperty.onChange((_, _, nv) => {
     nv match {
-      case Action.NoAction                                => // do nothing
-      case Action.AddRow(insertPosition)                  => handleAddRow(insertPosition)
-      case Action.AddColumn(columnData, insertPosition)   => handleInsertColumn(columnData, insertPosition)
-      case Action.UpdateColumn(columnData)                => handleUpdateColumn(columnData)
-      case Action.UpdateTable(tableProperties)            => handleUpdateTable(tableProperties)
-      case Action.RemoveRow(rowId)                        => handleRemoveRow(rowId)
-      case Action.RemoveColumn(columnId)                  => handleRemoveColumn(columnId)
+      case Action.NoAction                              => // do nothing
+      case Action.AddRow(insertPosition)                => handleAddRow(insertPosition)
+      case Action.AddColumn(columnData, insertPosition) => handleInsertColumn(columnData, insertPosition)
+      case Action.UpdateColumn(columnData)              => handleUpdateColumn(columnData)
+      case Action.UpdateTable(tableProperties)          => handleUpdateTable(tableProperties)
+      case Action.RemoveRow(rowId)                      => handleRemoveRow(rowId)
+      case Action.RemoveColumn(columnId)                => handleRemoveColumn(columnId)
+      case Action.RemoveTable(tableId)                  =>
+        onRemoveTable(tableId)
+        action = Action.NoAction
       case Action.SelectColumn(_) | Action.SelectTable(_) => // these will be handled by SingleTableSkin
       case _                                              => // do nothing
     }

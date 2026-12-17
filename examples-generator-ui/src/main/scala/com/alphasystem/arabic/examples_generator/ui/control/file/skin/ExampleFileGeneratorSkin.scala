@@ -24,7 +24,9 @@ private class ExampleFileGeneratorSkin(control: ExampleFileGeneratorView)
   private var syncingTag = false
 
   singleTableView.onTableUpdated = control.applyUpdatedTable
+  singleTableView.onRemoveTable = control.removeTableData
   nestedTableView.onNestedTableUpdated = control.applyUpdatedNestedTable
+  nestedTableView.onRemoveNestedTable = control.removeNestedTableData
 
   tagComboBox
     .getSelectionModel
@@ -57,11 +59,16 @@ private class ExampleFileGeneratorSkin(control: ExampleFileGeneratorView)
       val tags = control.tagsProperty
       val current = Option(tagComboBox.getSelectionModel.getSelectedItem).map(_.name)
       val target = current.flatMap(name => tags.find(_.name == name)).orElse(tags.headOption)
-      target.foreach { tag =>
-        syncingTag = true
-        try tagComboBox.getSelectionModel.select(tag)
-        finally syncingTag = false
-        updateContent(tag)
+      target match {
+        case Some(tag) =>
+          syncingTag = true
+          try tagComboBox.getSelectionModel.select(tag)
+          finally syncingTag = false
+          updateContent(tag)
+        case None =>
+          control.activeView = null
+          mainPane.getChildren.remove(singleTableView)
+          mainPane.getChildren.remove(nestedTableView)
       }
     })
 

@@ -158,7 +158,7 @@ class ExamplesSkin private (control: ExamplesView) extends SkinBase[ExamplesView
       text = tabTitle
       userData = maybePath.getOrElse(Paths.get(tabTitle))
       content = mainContent
-      // onCloseRequest = confirmCloseIfDirty(mainContent.dirty) // TODO:
+      onCloseRequest = confirmCloseIfDirty(mainContent.dirty)
     }
     tabPane.getTabs.add(tab)
     tabPane.getSelectionModel.selectLast()

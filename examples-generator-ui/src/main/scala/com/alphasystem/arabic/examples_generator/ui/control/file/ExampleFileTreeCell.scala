@@ -83,6 +83,7 @@ class ExampleFileTreeCell(control: ActionableControl) extends JTreeCell[TreeNode
     setGraphic(null)
     setContextMenu(null)
     editButton.visible = true
+    deleteButton.visible = true
 
     if !empty && Option(item).isDefined then {
       item match {
@@ -101,13 +102,20 @@ class ExampleFileTreeCell(control: ActionableControl) extends JTreeCell[TreeNode
           label.text = item.label
           setGraphic(hBox)
           control match {
-            case _: nested.NestedTableView => // column addition not supported in nested tables
-            case _                         => setContextMenu(columnContextMenu)
+            case _: nested.NestedTableView =>
+              // column addition/removal not supported in nested tables
+              deleteButton.visible = false
+            case _ => setContextMenu(columnContextMenu)
           }
 
         case _ =>
           label.text = item.label
           setGraphic(hBox)
+          (item, control) match {
+            // inner tables of a nested table cannot be deleted individually
+            case (TreeNode.TableNode(_), _: nested.NestedTableView) => deleteButton.visible = false
+            case _                                                  => // do nothing
+          }
       }
     }
   }
@@ -239,8 +247,8 @@ class ExampleFileTreeCell(control: ActionableControl) extends JTreeCell[TreeNode
         val treeItem = getTreeItem
         if Option(treeItem).isDefined then {
           treeItem.getValue match {
-            case TreeNode.NestedTableNode(_)      => // to be implemented
-            case TreeNode.TableNode(tableData)    => // to be implemented
+            case TreeNode.NestedTableNode(nested) => control.action = Action.RemoveTable(nested.id)
+            case TreeNode.TableNode(tableData)    => control.action = Action.RemoveTable(tableData.id)
             case TreeNode.RowNode(row, _)         => control.action = Action.RemoveRow(row.id)
             case TreeNode.ColumnNode(column, _)   => control.action = Action.RemoveColumn(column.id)
             case TreeNode.ColumnPropertiesNode(_) =>
