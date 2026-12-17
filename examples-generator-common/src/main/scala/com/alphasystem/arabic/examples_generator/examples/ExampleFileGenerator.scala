@@ -20,25 +20,28 @@ object ExampleFileGenerator {
 
   private def buildSingleTables(tableRequests: Seq[TableData], nestedTable: Boolean) = {
     val buffer = ListBuffer[String]()
-    tableRequests.foreach { tableData =>
-      val separator = if nestedTable then "!" else "|"
-      val tableProperties = tableData.tableProperties
-      val tag = tableProperties.tag
-      if !nestedTable then buffer.addOne(s"// tag::$tag[]")
-      tableProperties.role.foreach(role => buffer.addOne(s"[.$role]"))
-      buffer.addOne(tableData.tableDeceleration(separator)).addOne(s"$separator===").addOne("")
-      tableData
-        .row
-        .zipWithIndex
-        .map { case (row, index) =>
-          buildRow(separator)(row, index)
-        }
-        .foreach(buffer.addAll)
-      buffer.addOne(s"$separator===")
-      if tag.nonEmpty then buffer.addOne(s"// end::$tag[]")
-      buffer.addOne("")
-    }
+    tableRequests.foreach(tableData => buffer.addAll(buildSingleTable(tableData, nestedTable)))
     buffer.toSeq
+  }
+
+  private def buildSingleTable(tableData: TableData, nestedTable: Boolean) = {
+    val buffer = ListBuffer[String]()
+    val separator = if nestedTable then "!" else "|"
+    val tableProperties = tableData.tableProperties
+    val tag = tableProperties.tag
+    if !nestedTable then buffer.addOne(s"// tag::$tag[]")
+    tableProperties.role.foreach(role => buffer.addOne(s"[.$role]"))
+    buffer.addOne(tableData.tableDeceleration(separator)).addOne(s"$separator===").addOne("")
+    tableData
+      .row
+      .zipWithIndex
+      .map { case (row, index) =>
+        buildRow(separator)(row, index)
+      }
+      .foreach(buffer.addAll)
+    buffer.addOne(s"$separator===")
+    if !nestedTable then buffer.addOne(s"// end::$tag[]")
+    buffer.addOne("")
   }
 
   private def buildNestedTable(nestedTableData: NestedTableData) = {
@@ -52,8 +55,7 @@ object ExampleFileGenerator {
       .addOne("|===")
       .addOne("")
 
-    val tables = nestedTableData.tables
-    if tables.nonEmpty then buffer.addOne("a|").addAll(buildSingleTables(tables, true))
+    nestedTableData.tables.foreach(tableData => buffer.addOne("a|").addAll(buildSingleTable(tableData, true)))
 
     buffer.addOne("|===").addOne(s"// end::$tag[]").addOne("")
     buffer.toSeq
