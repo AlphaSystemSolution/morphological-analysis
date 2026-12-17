@@ -6,13 +6,7 @@ package control
 package file
 package nested
 
-import com.alphasystem.arabic.examples_generator.model.{
-  ColumnData,
-  NestedTableData,
-  RowData,
-  TableData,
-  TableProperties
-}
+import com.alphasystem.arabic.examples_generator.model.{ ColumnData, NestedTableData, RowData, TableData, TableProperties }
 import com.alphasystem.arabic.examples_generator.ui.model.{ Action, InsertPosition }
 import com.alphasystem.arabic.examples_generator.ui.utils.TableBuilder
 import javafx.scene.control.Skin
