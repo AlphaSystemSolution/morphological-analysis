@@ -83,4 +83,18 @@ class ExampleFileGeneratorViewSpec extends FunSuite {
       )
     }
   }
+
+  test("AddRow on a nested table appends a row to every inner table and marks dirty") {
+    onFx {
+      val view = ExampleFileGeneratorView()
+      val nestedTableData =
+        NestedTableData(UUID.randomUUID(), "nested", false, Seq(table("n1"), table("n2")))
+      view.exampleRequest = ExampleRequest(None, ExampleData(nested = Some(Seq(nestedTableData))))
+      view.markClean()
+      view.action = Action.AddRow(InsertPosition.After)
+      val tablesAfter = view.exampleRequest.get.exampleData.nested.get.head.tables
+      assertEquals(tablesAfter.map(_.row.size), Seq(1, 1))
+      assert(view.dirty)
+    }
+  }
 }

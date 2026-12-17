@@ -125,12 +125,27 @@ class ExampleFileGeneratorView extends ActionableControl {
     dirtyPropertyWrapper.value = true
   }
 
+  private[file] def applyUpdatedNestedTable(updatedTable: NestedTableData): Unit = {
+    updateNestedTableData(updatedTable)
+    selectedNestedTablePropertyWrapper.value = updatedTable
+    dirtyPropertyWrapper.value = true
+  }
+
   private def updateTableData(updatedTable: TableData): Unit = {
     val allData = ObservableBuffer.from(tableData)
     val index = allData.indexWhere(_.id == updatedTable.id, 0)
     if index > -1 then allData.update(index, updatedTable)
     exampleRequest = exampleRequest
       .map(_.copy(exampleData = exampleRequest.get.exampleData.copy(examples = Some(allData.toSeq))))
+      .orNull
+  }
+
+  private def updateNestedTableData(updatedTable: NestedTableData): Unit = {
+    val allData = ObservableBuffer.from(nestedTableData)
+    val index = allData.indexWhere(_.id == updatedTable.id, 0)
+    if index > -1 then allData.update(index, updatedTable)
+    exampleRequest = exampleRequest
+      .map(_.copy(exampleData = exampleRequest.get.exampleData.copy(nested = Some(allData.toSeq))))
       .orNull
   }
 

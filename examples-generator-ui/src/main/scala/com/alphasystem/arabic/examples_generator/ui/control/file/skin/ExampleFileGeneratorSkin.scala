@@ -24,6 +24,7 @@ private class ExampleFileGeneratorSkin(control: ExampleFileGeneratorView)
   private var syncingTag = false
 
   singleTableView.onTableUpdated = control.applyUpdatedTable
+  nestedTableView.onNestedTableUpdated = control.applyUpdatedNestedTable
 
   tagComboBox
     .getSelectionModel
