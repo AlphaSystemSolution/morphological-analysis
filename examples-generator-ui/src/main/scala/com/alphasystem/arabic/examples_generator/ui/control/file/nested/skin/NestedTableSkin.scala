@@ -94,7 +94,7 @@ private class NestedTableSkin(control: NestedTableView) extends SkinBase[NestedT
       propertiesGridContainer.children = Seq.empty
       if Option(nv).isDefined then {
         treeView.root = TreeNode.buildTree(nv)
-        propertiesGridContainer.children = createPropertiesGrid(nv.tag, nv.unbreakable)
+        propertiesGridContainer.children = createPropertiesGrid(nv.tag, nv.tables.length, nv.unbreakable)
         restoreExpansion(treeView.getRoot, expanded)
         treeView.getSelectionModel.clearSelection()
         restoreSelection(selectedRowId, selectedColumnId)
@@ -227,7 +227,7 @@ private class NestedTableSkin(control: NestedTableView) extends SkinBase[NestedT
     }
   }
 
-  private def createPropertiesGrid(tag: String, unbreakable: Boolean): GridPane = {
+  private def createPropertiesGrid(tag: String, numOfNesedTables: Int, unbreakable: Boolean): GridPane = {
     val gridPane = new GridPane {
       hgap = DefaultGap
       vgap = DefaultGap
@@ -237,6 +237,10 @@ private class NestedTableSkin(control: NestedTableView) extends SkinBase[NestedT
     var row = 0
     gridPane.add(createLabel("Tag:"), 0, row)
     gridPane.add(new Label(tag), 1, row)
+
+    row += 1
+    gridPane.add(createLabel("Number of nested tables:"), 0, row)
+    gridPane.add(new Label(numOfNesedTables.toString), 1, row)
 
     row += 1
     gridPane.add(createLabel("Unbreakable table:"), 0, row)
