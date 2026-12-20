@@ -23,6 +23,7 @@ class SingleTableView extends ActionableControl with TableContentView {
   private val selectedColumnPropertyWrapper = new ReadOnlyObjectWrapper[ColumnData](this, "selectedColumn")
 
   private[file] var onTableUpdated: TableData => Unit = _ => ()
+  private[file] var existingTags: () => Seq[String] = () => Seq.empty
   private[file] var onRemoveTable: UUID => Unit = _ => ()
 
   setSkin(createDefaultSkin())
@@ -94,27 +95,31 @@ class SingleTableView extends ActionableControl with TableContentView {
   }
 
   private def handleUpdateTable(tableProperties: TableProperties): Unit = {
-    Option(tableData).foreach { currentTable =>
-      Option(tableBuilder) match {
-        case Some(builder) =>
-          val oldColumnIds = currentTable.tableProperties.columns.map(_.id).toSet
-          // insert each added column at its final grid index in ascending order;
-          // earlier inserts don't disturb later final indices
-          tableProperties
-            .columns
-            .zipWithIndex
-            .filterNot((column, _) => oldColumnIds(column.id))
-            .sortBy(_._2)
-            .foreach((info, index) => builder.addColumn(info, index))
-          builder.updateTableProperties(tableProperties)
-          applyTableUpdate()
-        case None =>
-          val updatedTable = currentTable.copy(tableProperties = tableProperties)
-          tableBuilder = new TableBuilder(updatedTable)
-          tableData = updatedTable
-          onTableUpdated(updatedTable)
+    Option(tableData)
+      .filter(_ =>
+        !existingTags().contains(tableProperties.tag) || tableData.tableProperties.tag == tableProperties.tag
+      )
+      .foreach { currentTable =>
+        Option(tableBuilder) match {
+          case Some(builder) =>
+            val oldColumnIds = currentTable.tableProperties.columns.map(_.id).toSet
+            // insert each added column at its final grid index in ascending order;
+            // earlier inserts don't disturb later final indices
+            tableProperties
+              .columns
+              .zipWithIndex
+              .filterNot((column, _) => oldColumnIds(column.id))
+              .sortBy(_._2)
+              .foreach((info, index) => builder.addColumn(info, index))
+            builder.updateTableProperties(tableProperties)
+            applyTableUpdate()
+          case None =>
+            val updatedTable = currentTable.copy(tableProperties = tableProperties)
+            tableBuilder = new TableBuilder(updatedTable)
+            tableData = updatedTable
+            onTableUpdated(updatedTable)
+        }
       }
-    }
     action = Action.NoAction
   }
 

@@ -15,7 +15,8 @@ import arabic.fx.ui.util.{ DefaultGap, DefaultInsets, createLabel }
 import javafx.scene.control.SkinBase
 import scalafx.Includes.*
 import scalafx.geometry.Pos
-import scalafx.scene.control.{ Label, TitledPane, TreeView }
+import scalafx.scene.control.Alert.AlertType
+import scalafx.scene.control.{ Alert, Label, TitledPane, TreeView }
 import scalafx.scene.layout.{ BorderPane, GridPane, Priority, VBox }
 
 import java.util.UUID
@@ -173,7 +174,15 @@ private class SingleTableSkin(control: SingleTableView) extends SkinBase[SingleT
     tablePropertiesEditorDialog.setTableProperties(tableProperties)
     tablePropertiesEditorDialog.showAndWait() match {
       case Some(Some(tableProperties: TableProperties)) =>
-        control.action = Action.UpdateTable(tableProperties)
+        if tableProperties.tag != control.tableData.tableProperties.tag && control
+            .existingTags()
+            .contains(tableProperties.tag)
+        then
+          new Alert(AlertType.Error) {
+            title = "Duplicate Tag"
+            headerText = s"""Tag "${tableProperties.tag}" already exists."""
+          }.showAndWait()
+        else control.action = Action.UpdateTable(tableProperties)
       case _ => // do nothing
     }
   }

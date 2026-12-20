@@ -15,7 +15,8 @@ import arabic.fx.ui.util.{ DefaultGap, DefaultInsets, createLabel }
 import javafx.scene.control.SkinBase
 import scalafx.Includes.*
 import scalafx.geometry.Pos
-import scalafx.scene.control.{ Label, TitledPane, TreeView }
+import scalafx.scene.control.Alert.AlertType
+import scalafx.scene.control.{ Alert, Label, TitledPane, TreeView }
 import scalafx.scene.layout.{ BorderPane, GridPane, Priority, VBox }
 
 import java.util.UUID
@@ -207,7 +208,12 @@ private class NestedTableSkin(control: NestedTableView) extends SkinBase[NestedT
     nestedTablePropertiesEditorDialog.setNestedTable(data)
     nestedTablePropertiesEditorDialog.showAndWait() match {
       case Some(Some((tag: String, unbreakable: Boolean))) =>
-        control.action = Action.UpdateNestedTable(tag, unbreakable)
+        if tag != data.tag && control.existingTags().contains(tag) then
+          new Alert(AlertType.Error) {
+            title = "Duplicate Tag"
+            headerText = s"""Tag "$tag" already exists."""
+          }.showAndWait()
+        else control.action = Action.UpdateNestedTable(tag, unbreakable)
       case _ => // do nothing
     }
   }
