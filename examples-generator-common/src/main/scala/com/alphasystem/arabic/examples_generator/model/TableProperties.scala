@@ -7,11 +7,13 @@ import java.util.UUID
 
 case class TableProperties(
   tag: String,
-  columns: Seq[TableColumnInfo] = Seq.empty,
+  columns: Seq[TableColumnInfo],
   tableWidth: Int = 100,
   frame: Frame = Frame.All,
   grid: Grid = Grid.All,
-  role: Option[String] = None) {
+  role: Option[String] = None,
+  numOfInnerTables: Option[Int] = None,
+  unbreakable: Option[Boolean] = None) {
   require(tag.nonEmpty, "Tag cannot be empty string")
   require(columns.nonEmpty, "Columns cannot be empty")
 

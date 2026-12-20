@@ -45,7 +45,8 @@ class ExamplesSkin private (control: ExamplesView) extends SkinBase[ExamplesView
         nv.getContent match {
           case mainContent: ExampleFileGeneratorView      => bind(mainContent)
           case mainContent: ConjugationsFileGeneratorView => bind(mainContent)
-          case _                                          => // do nothing
+          case mainContent                                => // do nothing
+            println(s"Here: ${mainContent.getClass.getName}")
         }
       }
     })
@@ -61,7 +62,10 @@ class ExamplesSkin private (control: ExamplesView) extends SkinBase[ExamplesView
             case None      => addExampleTab(Option(filePath), exampleData)
           }
 
-        case Action.NewExampleFile(tableData) => addExampleTab(None, ExampleData(Seq(tableData)))
+        case Action.NewExampleFile(tableData) => addExampleTab(None, ExampleData(examples = Some(Seq(tableData))))
+
+        case Action.NewNestedTable(nestedTableData) =>
+          addExampleTab(None, ExampleData(nested = Some(Seq(nestedTableData))))
 
         case Action.SaveExampleFile(ExampleRequest(Some(path), _, newFileSaved)) =>
           val currentTab = tabPane.selectionModel.value.getSelectedItem
@@ -83,6 +87,15 @@ class ExamplesSkin private (control: ExamplesView) extends SkinBase[ExamplesView
             case mainContent: ExampleFileGeneratorView =>
               mainContent.addTableData(tableData)
               mainContent.selectTable(tableData.tag)
+            case _ => // do nothing
+          }
+
+        case Action.AddNestedTable(nestedTableData) =>
+          val content = tabPane.selectionModel.value.getSelectedItem.content.value
+          content match {
+            case mainContent: ExampleFileGeneratorView =>
+              mainContent.addNestedTableData(nestedTableData)
+              mainContent.selectNestedTable(nestedTableData.tag)
             case _ => // do nothing
           }
 
@@ -213,18 +226,16 @@ class ExamplesSkin private (control: ExamplesView) extends SkinBase[ExamplesView
 
   private def createExamplesFileView(path: Path, exampleData: ExampleData) = {
     val fileView = ExampleFileGeneratorView()
-    fileView.addExampleData(exampleData)
-    if Option(path).isDefined then {
-      fileView.filePath = path
-      fileView.markClean()
-    }
+    fileView.exampleRequest = ExampleRequest(Option(path), exampleData)
     fileView
   }
 
   private def bind(mainContent: ExampleFileGeneratorView): Unit = {
     control.fileType = FileType.Example
     control.dirtyPropertyWrapper.bind(mainContent.dirtyProperty)
-    control.hasSelectedTablePropertyWrapper.bind(mainContent.selectedTableProperty.isNotNull)
+    control
+      .hasSelectedTablePropertyWrapper
+      .bind(mainContent.selectedTableProperty.isNotNull.or(mainContent.selectedNestedTableProperty.isNotNull))
     control.hasSelectedColumnPropertyWrapper.bind(mainContent.selectedColumnProperty.isNotNull)
     control.exampleRequestProperty.bind(mainContent.exampleRequestProperty)
   }

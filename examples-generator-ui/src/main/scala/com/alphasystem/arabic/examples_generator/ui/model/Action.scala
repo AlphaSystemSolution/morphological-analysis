@@ -6,7 +6,7 @@ package model
 
 import arabic.morphologicalengine.generator.model.ConjugationTemplate
 import examples_generator.morphologicalchart.{ Conjugations, PairedConjugation, SingleConjugation }
-import examples_generator.model.{ ColumnData, ExampleData, TableData, TableProperties }
+import examples_generator.model.{ ColumnData, ExampleData, NestedTableData, TableData, TableProperties }
 
 import java.nio.file.Path
 import java.util.UUID
@@ -16,15 +16,20 @@ enum Action {
   case OpenExampleFile(filePath: Path, exampleData: ExampleData) extends Action
   case SaveExampleFile(exampleRequest: ExampleRequest) extends Action
   case NewExampleFile(tableData: TableData) extends Action
+  case NewNestedTable(nestedTableData: NestedTableData) extends Action
   case AddTable(tableData: TableData) extends Action
   case AddRow(insertPosition: InsertPosition) extends Action
   case AddColumn(columnData: ColumnData, insertPosition: InsertPosition) extends Action
+  case AddNestedTable(nestedTableData: NestedTableData) extends Action
   case UpdateColumn(columnData: ColumnData) extends Action
   case UpdateTable(tableProperties: TableProperties) extends Action
   case RemoveRow(rowId: UUID) extends Action
+  case RemoveTable(tableId: UUID) extends Action
   case RemoveColumn(columnId: UUID) extends Action
   case SelectTable(tableProperties: TableProperties) extends Action
   case SelectColumn(columnData: ColumnData) extends Action
+  case SelectNestedTable(nestedTableData: NestedTableData) extends Action
+  case UpdateNestedTable(tag: String, unbreakable: Boolean) extends Action
   case OpenConjugationsFile(filePath: Path, conjugations: Conjugations) extends Action
   case NewConjugationFile extends Action
   case SaveConjugationFile(conjugationsRequest: ConjugationsRequest) extends Action

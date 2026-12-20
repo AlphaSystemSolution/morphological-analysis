@@ -4,7 +4,6 @@ package fx
 package ui
 
 import de.jensd.fx.glyphs.{ GlyphIcon, GlyphIcons }
-import javafx.event.{ ActionEvent, EventHandler }
 import javafx.scene.control.TextFormatter.Change
 import scalafx.Includes.*
 import scalafx.geometry.Insets
@@ -51,23 +50,36 @@ package object util {
       graphic = icon
       contentDisplay = ContentDisplay.GraphicOnly
       tooltip = Tooltip(tooltipText)
-      delegate.setOnAction((event: ActionEvent) => action())
+      onAction = _ => action()
     }
 
-  def createMenuItem(label: String, keyAccelerator: KeyCodeCombination, action: () => Unit): MenuItem = {
+  def createMenuItem[T <: Enum[T] & GlyphIcons, V <: GlyphIcon[T]](
+    label: String,
+    keyAccelerator: Option[KeyCodeCombination],
+    icon: Option[V],
+    action: () => Unit
+  ): MenuItem = {
+    require(label.nonEmpty || icon.isDefined)
+    new MenuItem() {
+      text = label
+      graphic = icon.orNull
+      accelerator = keyAccelerator.orNull
+      onAction = _ => action()
+    }
+  }
+
+  def createMenuItem(label: String, keyAccelerator: KeyCodeCombination, action: () => Unit): MenuItem =
     new MenuItem() {
       text = label
       accelerator = keyAccelerator
-      delegate.setOnAction((event: ActionEvent) => action())
+      onAction = _ => action()
     }
-  }
 
-  def createMenuItem(label: String, action: () => Unit): MenuItem = {
+  def createMenuItem(label: String, action: () => Unit): MenuItem =
     new MenuItem() {
       text = label
-      delegate.setOnAction((event: ActionEvent) => action())
+      onAction = _ => action()
     }
-  }
 
   def createLabel(label: String): Label =
     new Label {

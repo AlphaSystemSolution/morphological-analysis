@@ -6,225 +6,127 @@ package control
 package file
 package skin
 
-import ui.model.{ Action, TreeNode }
-import examples_generator.model.{ ColumnData, TableProperties }
-import arabic.fx.ui.util.*
-import control.table.TablePropertiesEditorDialog
-import control.column.ColumnEditorDialog
+import control.file.nested.NestedTableView
+import control.file.single.SingleTableView
+import ui.model.{ Tag, TagType }
+import arabic.fx.ui.util.{ DefaultGap, DefaultInsets, createEmptyPanel, createLabel }
 import javafx.scene.control.SkinBase
 import scalafx.Includes.*
 import scalafx.geometry.Pos
-import scalafx.scene.control.{ ComboBox, Label, TitledPane, TreeView }
-import scalafx.scene.layout.{ BorderPane, GridPane, HBox, Priority, VBox }
+import scalafx.scene.layout.{ BorderPane, HBox, VBox }
 
-import java.util.UUID
-import scala.jdk.CollectionConverters.*
-
-class ExampleFileGeneratorSkin private (control: ExampleFileGeneratorView)
+private class ExampleFileGeneratorSkin(control: ExampleFileGeneratorView)
     extends SkinBase[ExampleFileGeneratorView](control) {
 
-  private val columnEditorDialog = ColumnEditorDialog()
-  private val tablePropertiesEditorDialog = TablePropertiesEditorDialog()
-  private val tableTagComboBox = ComboBox[String](control.tableTagsProperty)
+  private val tagComboBox = TagComboBox(control.tagsProperty)
+  private val singleTableView = SingleTableView()
+  private val nestedTableView = NestedTableView()
+  private var syncingTag = false
 
-  tableTagComboBox
+  singleTableView.onTableUpdated = control.applyUpdatedTable
+  singleTableView.onRemoveTable = control.removeTableData
+  singleTableView.existingTags = () => control.tagsProperty.map(_.name).toSeq
+  nestedTableView.onNestedTableUpdated = control.applyUpdatedNestedTable
+  nestedTableView.onRemoveNestedTable = control.removeNestedTableData
+  nestedTableView.existingTags = () => control.tagsProperty.map(_.name).toSeq
+
+  tagComboBox
     .getSelectionModel
     .selectedItemProperty()
-    .onChange { (_, _, newTag) =>
-      Option(newTag) match {
-        case Some(tag) =>
-          control.selectTable(tag)
-          updateContent(tag)
-        case None =>
-          propertiesGridContainer.children = Seq.empty
-          treeView.root = null
-      }
-    }
+    .onChange((_, _, nv) => if !syncingTag then Option(nv).foreach(updateContent))
 
   control.selectedTableProperty.onChange { (_, _, nv) =>
     Option(nv).foreach { table =>
-      val sameTag = tableTagComboBox.getSelectionModel.getSelectedItem == table.tag
-      tableTagComboBox.getSelectionModel.select(table.tag)
-      if sameTag then updateContent(table.tag)
+      val tag = control.tagsProperty.find(_.name == table.tag).getOrElse(Tag(table.tag, TagType.Single))
+      syncingTag = true
+      try tagComboBox.getSelectionModel.select(tag)
+      finally syncingTag = false
+      updateContent(tag)
+    }
+  }
+
+  control.selectedNestedTableProperty.onChange { (_, _, nv) =>
+    Option(nv).foreach { nestedTable =>
+      val tag = control.tagsProperty.find(_.name == nestedTable.tag).getOrElse(Tag(nestedTable.tag, TagType.Nested))
+      syncingTag = true
+      try tagComboBox.getSelectionModel.select(tag)
+      finally syncingTag = false
+      updateContent(tag)
     }
   }
 
   control
-    .actionProperty
-    .onChange((_, _, nv) => {
-      nv match {
-        case Action.SelectColumn(columnData)     => editColumn(columnData)
-        case Action.SelectTable(tableProperties) => editTable(tableProperties)
-        case _                                   => // all mutations are rendered via the selectedTableProperty rebuild
+    .exampleRequestProperty
+    .onChange((_, _, _) => {
+      val tags = control.tagsProperty
+      val current = Option(tagComboBox.getSelectionModel.getSelectedItem).map(_.name)
+      val target = current.flatMap(name => tags.find(_.name == name)).orElse(tags.headOption)
+      target match {
+        case Some(tag) =>
+          syncingTag = true
+          try tagComboBox.getSelectionModel.select(tag)
+          finally syncingTag = false
+          updateContent(tag)
+        case None =>
+          control.activeView = null
+          mainPane.getChildren.remove(singleTableView)
+          mainPane.getChildren.remove(nestedTableView)
       }
     })
-
-  treeView
-    .getSelectionModel
-    .selectedItemProperty()
-    .onChange { (_, _, newItem) =>
-      Option(newItem).map(_.getValue) match {
-        case Some(TreeNode.TableNode(tableData)) =>
-          control.clearRowSelection()
-          control.clearColumnSelection()
-          control.action = Action.SelectTable(tableData.tableProperties)
-        case Some(TreeNode.RowNode(row, _)) =>
-          selectOwningRow(newItem)
-          control.clearColumnSelection()
-        case Some(TreeNode.ColumnNode(columnData, _)) =>
-          selectOwningRow(newItem)
-          control.selectColumn(columnData)
-        case Some(TreeNode.ColumnPropertiesNode(columnData)) =>
-          selectOwningRow(newItem)
-          control.selectColumn(columnData)
-        case _ =>
-          control.clearRowSelection()
-          control.clearColumnSelection()
-      }
-    }
 
   private val tableTagContainer =
     new HBox() {
       spacing = DefaultGap
       alignment = Pos.CenterLeft
-      children = Seq(createLabel("Tags:"), tableTagComboBox)
+      children = Seq(createLabel("Tags:"), tagComboBox)
     }
 
-  private lazy val propertiesGridContainer = new VBox {
-    spacing = DefaultGap
-  }
-
-  private lazy val treeView = new TreeView[TreeNode] {
-    showRoot = true
-    prefWidth = 800
-    prefHeight = 600
-    vgrow = Priority.Always
-    cellFactory = (_: TreeView[TreeNode]) => ExampleFileTreeCell(control)
-  }
-
-  private val mainPanel = new BorderPane {
-    center = new VBox {
+  private val mainPane = {
+    new VBox {
       spacing = DefaultGap
       padding = DefaultInsets
-      children = Seq(
-        tableTagContainer,
-        new TitledPane {
-          text = "Table Properties"
-          content = propertiesGridContainer
-          expanded = false
-        },
-        treeView
-      )
+      delegate.getChildren.setAll(tableTagContainer, createEmptyPanel(100).delegate)
     }
   }
 
-  getChildren.addAll(mainPanel)
+  getChildren.add(new BorderPane {
+    center = mainPane
+  })
 
-  Option(tableTagComboBox.getSelectionModel.getSelectedItem).foreach(updateContent)
+  Option(tagComboBox.getSelectionModel.getSelectedItem).foreach(updateContent)
 
-  private def updateContent(tag: String): Unit = {
-    control.tableData.find(_.tag == tag) match {
-      case Some(tableData) =>
-        propertiesGridContainer.children = Seq(createPropertiesGrid(tableData.tableProperties))
-        // capture selection before rebuilding the tree, since resetting the root
-        // clears the tree selection which clears the control's selection properties
-        val selectedRowId = Option(control.selectedRowProperty.value).map(_.id)
-        val selectedColumnId = Option(control.selectedColumnProperty.value).map(_.id)
-        treeView.root = TreeNode.buildTree(tableData)
-        treeView.getSelectionModel.clearSelection()
-        restoreSelection(selectedRowId, selectedColumnId)
-      case None =>
-        propertiesGridContainer.children = Seq.empty
-        treeView.root = null
+  private def updateContent(tag: Tag): Unit =
+    tag.tagType match {
+      case TagType.Single =>
+        control
+          .exampleRequest
+          .flatMap(_.exampleData.examples)
+          .getOrElse(Seq.empty)
+          .find(_.tag == tag.name)
+          .foreach { tableData =>
+            control.activeView = singleTableView
+            control.selectTable(tag.name)
+            if singleTableView.tableData ne tableData then singleTableView.tableData = tableData
+            mainPane.getChildren.remove(nestedTableView)
+            if !mainPane.getChildren.contains(singleTableView) then mainPane.getChildren.add(singleTableView)
+          }
+      case TagType.Nested =>
+        control
+          .exampleRequest
+          .flatMap(_.exampleData.nested)
+          .getOrElse(Seq.empty)
+          .find(_.tag == tag.name)
+          .foreach { nestedTableData =>
+            control.activeView = nestedTableView
+            if nestedTableView.nestedTable ne nestedTableData then nestedTableView.nestedTable = nestedTableData
+            if !control.selectedNestedTableProperty.value.eq(nestedTableData) then control.selectNestedTable(tag.name)
+            mainPane.getChildren.remove(singleTableView)
+            if !mainPane.getChildren.contains(nestedTableView) then mainPane.getChildren.add(nestedTableView)
+          }
     }
-  }
-
-  private def restoreSelection(selectedRowId: Option[UUID], selectedColumnId: Option[UUID]): Unit =
-    Option(treeView.getRoot).foreach { root =>
-      val selectedItem =
-        (selectedRowId, selectedColumnId) match {
-          case (Some(rowId), Some(columnId)) =>
-            root
-              .getChildren
-              .asScala
-              .find(rowItem => valueId(rowItem).contains(rowId))
-              .flatMap(_.getChildren.asScala.find(columnItem => valueId(columnItem).contains(columnId)))
-          case (Some(rowId), None) =>
-            root.getChildren.asScala.find(rowItem => valueId(rowItem).contains(rowId))
-          case _ => None
-        }
-      selectedItem.foreach(treeView.getSelectionModel.select(_))
-    }
-
-  private def valueId(item: javafx.scene.control.TreeItem[TreeNode]): Option[UUID] =
-    Option(item).map(_.getValue).flatMap {
-      case TreeNode.RowNode(row, _)       => Some(row.id)
-      case TreeNode.ColumnNode(column, _) => Some(column.id)
-      case _                              => None
-    }
-
-  private def selectOwningRow(item: javafx.scene.control.TreeItem[TreeNode]): Unit = {
-    var current = item
-    while current != null && !current.getValue.isInstanceOf[TreeNode.RowNode] do current = current.getParent
-    if current != null then {
-      val rowId = current.getValue.asInstanceOf[TreeNode.RowNode].rowData.id
-      control.tableData.flatMap(_.row).find(_.id == rowId).foreach(control.selectRow)
-    }
-  }
-
-  private def editColumn(columnData: ColumnData): Unit = {
-    columnEditorDialog.setColumnData(columnData)
-    columnEditorDialog.showAndWait() match {
-      case Some(Some(columnData: ColumnData)) =>
-        control.action = Action.UpdateColumn(columnData)
-      case _ => // do nothing
-    }
-  }
-
-  private def editTable(tableProperties: TableProperties): Unit = {
-    tablePropertiesEditorDialog.setTableProperties(tableProperties)
-    tablePropertiesEditorDialog.showAndWait() match {
-      case Some(Some(tableProperties: TableProperties)) =>
-        control.action = Action.UpdateTable(tableProperties)
-      case _ => // do nothing
-    }
-  }
-
-  private def createPropertiesGrid(properties: TableProperties): GridPane = {
-    val gridPane = new GridPane {
-      hgap = DefaultGap
-      vgap = DefaultGap
-      alignment = Pos.CenterLeft
-    }
-
-    var row = 0
-    gridPane.add(createLabel("Tag:"), 0, row)
-    gridPane.add(new Label { text = properties.tag }, 1, row)
-
-    row += 1
-    gridPane.add(createLabel("Columns:"), 0, row)
-    gridPane.add(new Label { text = properties.columnString }, 1, row)
-
-    row += 1
-    gridPane.add(createLabel("Table Width:"), 0, row)
-    gridPane.add(new Label { text = properties.tableWidth.toString }, 1, row)
-
-    row += 1
-    gridPane.add(createLabel("Frame:"), 0, row)
-    gridPane.add(new Label { text = properties.frame.toString }, 1, row)
-
-    row += 1
-    gridPane.add(createLabel("Grid:"), 0, row)
-    gridPane.add(new Label { text = properties.grid.toString }, 1, row)
-
-    row += 1
-    gridPane.add(createLabel("Role:"), 0, row)
-    gridPane.add(new Label { text = properties.role.getOrElse("None") }, 1, row)
-
-    gridPane
-  }
 }
 
 object ExampleFileGeneratorSkin {
-  private[file] def apply(control: ExampleFileGeneratorView) = new ExampleFileGeneratorSkin(control)
+  private[file] def apply(control: ExampleFileGeneratorView): ExampleFileGeneratorSkin =
+    new ExampleFileGeneratorSkin(control)
 }

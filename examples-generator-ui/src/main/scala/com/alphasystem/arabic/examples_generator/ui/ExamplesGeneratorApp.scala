@@ -14,7 +14,7 @@ import examples_generator.morphologicalchart.{ PairedConjugation, SingleConjugat
 import ui.control.conjugations.single.SingleConjugationEditorDialog
 import ui.control.examples_view.ExamplesView
 import ui.model.{ Action, FileType, InsertPosition, SaveFileRequest }
-import examples_generator.model.{ ColumnData, DataFile, TableData, TableProperties, readDataFile }
+import examples_generator.model.{ ColumnData, DataFile, NestedTableData, TableData, TableProperties, readDataFile }
 import de.jensd.fx.glyphs.fontawesome.{ FontAwesomeIcon, FontAwesomeIconView }
 import de.jensd.fx.glyphs.materialdesignicons.{ MaterialDesignIcon, MaterialDesignIconView }
 import org.slf4j.LoggerFactory
@@ -24,7 +24,7 @@ import scalafx.geometry.{ Orientation, Pos }
 import scalafx.scene.Scene
 import scalafx.scene.control.Alert.AlertType
 import scalafx.scene.control.ButtonBar.ButtonData
-import scalafx.scene.control.{ Alert, ButtonType, ChoiceDialog, Separator, ToolBar }
+import scalafx.scene.control.{ Alert, ButtonType, ChoiceDialog, Separator, SplitMenuButton, ToolBar }
 import scalafx.scene.input.{ KeyCode, KeyCodeCombination, KeyCombination }
 import scalafx.scene.layout.{ BorderPane, VBox }
 import scalafx.stage.FileChooser.ExtensionFilter
@@ -37,7 +37,8 @@ import scala.util.{ Failure, Success, Try }
 object ExamplesGeneratorApp extends JFXApp3 {
 
   private val logger = LoggerFactory.getLogger(getClass)
-  private lazy val tablePropertiesEditorDialog = TablePropertiesEditorDialog()
+  private lazy val singleTablePropertiesEditorDialog = TablePropertiesEditorDialog(true)
+  private lazy val nestedTablePropertiesEditorDialog = TablePropertiesEditorDialog(false)
   private lazy val columnEditorDialog = ColumnEditorDialog()
   private lazy val singleConjugationEditorDialog = SingleConjugationEditorDialog()
   private lazy val pairedConjugationEditorDialog = PairedConjugationEditorDialog()
@@ -70,6 +71,13 @@ object ExamplesGeneratorApp extends JFXApp3 {
     title = "New File"
     headerText = "Please select the type of file you want to create"
     contentText = "Please select the type of file you want to create"
+  }
+
+  private lazy val examplesTableTypes = Seq("Single", "Nested")
+  private lazy val exampleChoiceDialog = new ChoiceDialog[String](examplesTableTypes.head, examplesTableTypes) {
+    title = "Example Table Type"
+    headerText = "Please select the type of table you want to create"
+    contentText = "Please select the type of table you want to create"
   }
 
   override def start(): Unit = {
@@ -163,12 +171,28 @@ object ExamplesGeneratorApp extends JFXApp3 {
   }
 
   private lazy val addTableButton = {
-    val button = createToolBarButton(
-      icon = new MaterialDesignIconView(MaterialDesignIcon.TABLE, DefaultIconSize),
-      tooltipText = "Create new table",
-      action = addTableAction
+    val singleTableButton = createMenuItem(
+      label = "Create Single Table",
+      keyAccelerator = Some(new KeyCodeCombination(KeyCode.T, KeyCombination.MetaDown)),
+      icon = Some(new MaterialDesignIconView(MaterialDesignIcon.TABLE, DefaultIconSize)),
+      action = addSingleTableAction
     )
+    val nestedTableButton = createMenuItem(
+      label = "Create Nested Table",
+      keyAccelerator = Some(new KeyCodeCombination(KeyCode.T, KeyCombination.MetaDown, KeyCombination.ShiftDown)),
+      icon = Some(new MaterialDesignIconView(MaterialDesignIcon.TABLE, DefaultIconSize)),
+      action = addNestedTableAction
+    )
+
+    val button = new SplitMenuButton(singleTableButton, nestedTableButton) {
+      graphic = new MaterialDesignIconView(MaterialDesignIcon.TABLE, DefaultIconSize)
+      onAction = _ => addSingleTableAction()
+    }
+
+    singleTableButton.disableProperty().bind(mainContent.hasSelectedTableProperty.not)
+    nestedTableButton.disableProperty().bind(mainContent.hasSelectedTableProperty.not)
     button.disableProperty().bind(mainContent.hasSelectedTableProperty.not)
+
     button
   }
 
@@ -268,7 +292,7 @@ object ExamplesGeneratorApp extends JFXApp3 {
     newFileChoiceDialog.selectedItem = fileChoices.head
     newFileChoiceDialog.showAndWait() match {
       case Some(value) =>
-        if value == "Example" then addTableAction(true)
+        if value == "Example" then selectExampleTableType()
         else mainContent.action = Action.NewConjugationFile
       case None => // do nothing
     }
@@ -354,15 +378,38 @@ object ExamplesGeneratorApp extends JFXApp3 {
     if Option(file).isDefined then Option(file.toPath) else None
   }
 
-  private def addTableAction(): Unit = addTableAction(false)
+  private def selectExampleTableType(): Unit = {
+    exampleChoiceDialog.selectedItem = examplesTableTypes.head
+    exampleChoiceDialog.showAndWait() match {
+      case Some(value) =>
+        if value == examplesTableTypes.head then addSingleTableAction(true)
+        else addNestedTableAction(true)
+      case None => // do nothing
+    }
+  }
 
-  private def addTableAction(newFile: Boolean): Unit = {
-    tablePropertiesEditorDialog.reset()
-    tablePropertiesEditorDialog.showAndWait() match {
+  private def addSingleTableAction(): Unit = addSingleTableAction(false)
+
+  private def addSingleTableAction(newFile: Boolean): Unit = {
+    singleTablePropertiesEditorDialog.reset()
+    singleTablePropertiesEditorDialog.showAndWait() match {
       case Some(Some(tableProperties: TableProperties)) =>
         val tableData = TableData(UUID.randomUUID(), tableProperties)
         if newFile then mainContent.action = Action.NewExampleFile(tableData)
         else mainContent.action = Action.AddTable(tableData)
+      case _ => // do nothing
+    }
+  }
+
+  private def addNestedTableAction(): Unit = addNestedTableAction(false)
+
+  private def addNestedTableAction(newFile: Boolean): Unit = {
+    nestedTablePropertiesEditorDialog.reset()
+    nestedTablePropertiesEditorDialog.showAndWait() match {
+      case Some(Some(tableProperties: TableProperties)) =>
+        val nestedTableData = NestedTableData(tableProperties)
+        if newFile then mainContent.action = Action.NewNestedTable(nestedTableData)
+        else mainContent.action = Action.AddNestedTable(nestedTableData)
       case _ => // do nothing
     }
   }

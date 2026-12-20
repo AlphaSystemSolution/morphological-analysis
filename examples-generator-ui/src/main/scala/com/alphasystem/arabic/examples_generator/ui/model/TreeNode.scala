@@ -4,16 +4,18 @@ package examples_generator
 package ui
 package model
 
-import examples_generator.model.{ ColumnData, RowData, TableData }
+import examples_generator.model.{ ColumnData, NestedTableData, RowData, TableData }
 import scalafx.scene.control.TreeItem
 
 enum TreeNode:
+  case NestedTableNode(nestedTableData: NestedTableData)
   case TableNode(tableData: TableData)
   case RowNode(rowData: RowData, index: Int)
   case ColumnNode(column: ColumnData, index: Int)
   case ColumnPropertiesNode(column: ColumnData)
 
   def label: String = this match
+    case NestedTableNode(ntd)    => ntd.tag
     case TableNode(td)           => td.tag
     case RowNode(_, idx)         => s"Row ${idx + 1}"
     case ColumnNode(_, idx)      => s"Column ${idx + 1}"
@@ -33,6 +35,14 @@ object TreeNode {
       root.children += rowItem
     }
 
+    root
+  }
+
+  def buildTree(nestedTableData: NestedTableData): TreeItem[TreeNode] = {
+    val root = new TreeItem[TreeNode](TreeNode.NestedTableNode(nestedTableData)) {
+      expanded = true
+    }
+    nestedTableData.tables.foreach(tableData => root.children += buildTree(tableData))
     root
   }
 

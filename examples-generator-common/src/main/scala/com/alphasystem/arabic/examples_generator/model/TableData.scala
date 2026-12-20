@@ -37,4 +37,28 @@ object RowData {
     new RowData(UUID.randomUUID(), Seq(ColumnData(UUID.randomUUID(), ColumnType.Other, "{nbsp}")))
 }
 
-case class ExampleData(examples: Seq[TableData])
+case class NestedTableData(id: UUID, tag: String, unbreakable: Boolean, tables: Seq[TableData]) {
+  require(tag.nonEmpty, "Tag cannot be empty string")
+  require(tables.nonEmpty && tables.length > 1, "Tables cannot be empty")
+
+  lazy val columnDeclaration: String = tables.indices.map(_ => "^.^1").mkString(",")
+}
+
+object NestedTableData {
+  def apply(tableProperties: TableProperties): NestedTableData = {
+    val numOfInnerTables = tableProperties.numOfInnerTables.getOrElse(0)
+    val tables =
+      (1 to numOfInnerTables).map(index =>
+        TableData(
+          id = UUID.randomUUID(),
+          tableProperties = TableProperties(
+            tag = s"table-$index",
+            columns = tableProperties.columns
+          )
+        )
+      )
+    NestedTableData(UUID.randomUUID(), tableProperties.tag, tableProperties.unbreakable.getOrElse(false), tables)
+  }
+}
+
+case class ExampleData(examples: Option[Seq[TableData]] = None, nested: Option[Seq[NestedTableData]] = None)

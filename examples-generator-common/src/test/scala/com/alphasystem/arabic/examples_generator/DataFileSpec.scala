@@ -30,7 +30,7 @@ class DataFileSpec extends FunSuite {
   }
 
   private val exampleData = ExampleData(
-    Seq(TableData(UUID.randomUUID(), TableProperties("test", Seq(TableColumnInfo(UUID.randomUUID(), 100)))))
+    Some(Seq(TableData(UUID.randomUUID(), TableProperties("test", Seq(TableColumnInfo(UUID.randomUUID(), 100))))))
   )
 
   test("readDataFile: reads legacy example file without fileType") {

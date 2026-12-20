@@ -2,21 +2,14 @@ package com.alphasystem
 package arabic
 package cli
 
+import arabic.examples_generator.morphologicalchart.*
 import arabic.model.ArabicLetterType.*
+import arabic.model.ArabicWord
 import arabic.morphologicalengine.conjugation.model.MorphologicalTermType.*
 import arabic.morphologicalengine.conjugation.model.NamedTemplate.{ FormICategoryAGroupUTemplate, FormIVTemplate }
 import arabic.morphologicalengine.conjugation.model.{ ConjugationInput, RootLetters }
 import arabic.morphologicalengine.generator.model.ConjugationTemplate
-import arabic.model.ArabicWord
 import arabic.utils.{ ScriptType, VerseSearch }
-import arabic.examples_generator.morphologicalchart.{
-  ConjugationRequest,
-  Conjugations,
-  PairedConjugation,
-  Settings,
-  SingleConjugation,
-  fromConjugations
-}
 import munit.FunSuite
 
 class ToolsTest extends FunSuite {
