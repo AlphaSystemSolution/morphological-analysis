@@ -112,9 +112,11 @@ class ExampleFileTreeCell(control: ActionableControl) extends JTreeCell[TreeNode
           label.text = item.label
           setGraphic(hBox)
           (item, control) match {
-            // inner tables of a nested table cannot be deleted individually
-            case (TreeNode.TableNode(_), _: nested.NestedTableView) => deleteButton.visible = false
-            case _                                                  => // do nothing
+            // inner tables of a nested table cannot be edited or deleted individually
+            case (TreeNode.TableNode(_), _: nested.NestedTableView) =>
+              editButton.visible = false
+              deleteButton.visible = false
+            case _ => // do nothing
           }
       }
     }
@@ -227,8 +229,12 @@ class ExampleFileTreeCell(control: ActionableControl) extends JTreeCell[TreeNode
       val treeNode = treeItem.value.value
       treeNode match {
         case TreeNode.TableNode(tableData) =>
-          control.action = Action.NoAction
-          control.action = Action.SelectTable(tableData.tableProperties)
+          control match {
+            case _: nested.NestedTableView => // inner tables of a nested table are not editable
+            case _                         =>
+              control.action = Action.NoAction
+              control.action = Action.SelectTable(tableData.tableProperties)
+          }
         case TreeNode.NestedTableNode(nestedTableData) =>
           control.action = Action.NoAction
           control.action = Action.SelectNestedTable(nestedTableData)

@@ -7,9 +7,9 @@ package file
 package nested
 package skin
 
-import examples_generator.model.{ ColumnData, NestedTableData, TableProperties }
+import examples_generator.model.{ ColumnData, NestedTableData }
 import control.column.ColumnEditorDialog
-import control.table.{ NestedTablePropertiesEditorDialog, TablePropertiesEditorDialog }
+import control.table.NestedTablePropertiesEditorDialog
 import ui.model.{ Action, TreeNode }
 import arabic.fx.ui.util.{ DefaultGap, DefaultInsets, createLabel }
 import javafx.scene.control.SkinBase
@@ -25,7 +25,6 @@ import scala.jdk.CollectionConverters.*
 private class NestedTableSkin(control: NestedTableView) extends SkinBase[NestedTableView](control) {
 
   private val columnEditorDialog = ColumnEditorDialog()
-  private val tablePropertiesEditorDialog = TablePropertiesEditorDialog(false)
   private lazy val nestedTablePropertiesEditorDialog = NestedTablePropertiesEditorDialog()
 
   private val treeView = new TreeView[TreeNode] {
@@ -49,7 +48,6 @@ private class NestedTableSkin(control: NestedTableView) extends SkinBase[NestedT
           control.selectInnerTable(tableData)
           control.clearRowSelection()
           control.clearColumnSelection()
-          control.action = Action.SelectTable(tableData.tableProperties)
         case Some(TreeNode.RowNode(_, _)) =>
           selectOwningNodes(newItem)
           control.clearColumnSelection()
@@ -70,10 +68,9 @@ private class NestedTableSkin(control: NestedTableView) extends SkinBase[NestedT
     .actionProperty
     .onChange((_, _, nv) => {
       nv match {
-        case Action.SelectColumn(columnData)     => editColumn(columnData)
-        case Action.SelectTable(tableProperties) => editTable(tableProperties)
-        case Action.SelectNestedTable(data)      => editNestedTable(data)
-        case _                                   => // mutations are handled by NestedTableView
+        case Action.SelectColumn(columnData) => editColumn(columnData)
+        case Action.SelectNestedTable(data)  => editNestedTable(data)
+        case _                               => // mutations are handled by NestedTableView
       }
     })
 
@@ -214,15 +211,6 @@ private class NestedTableSkin(control: NestedTableView) extends SkinBase[NestedT
             headerText = s"""Tag "$tag" already exists."""
           }.showAndWait()
         else control.action = Action.UpdateNestedTable(tag, unbreakable)
-      case _ => // do nothing
-    }
-  }
-
-  private def editTable(tableProperties: TableProperties): Unit = {
-    tablePropertiesEditorDialog.setTableProperties(tableProperties)
-    tablePropertiesEditorDialog.showAndWait() match {
-      case Some(Some(tableProperties: TableProperties)) =>
-        control.action = Action.UpdateTable(tableProperties)
       case _ => // do nothing
     }
   }
