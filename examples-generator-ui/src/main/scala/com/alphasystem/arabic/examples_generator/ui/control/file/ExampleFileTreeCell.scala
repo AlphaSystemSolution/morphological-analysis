@@ -229,6 +229,9 @@ class ExampleFileTreeCell(control: ActionableControl) extends JTreeCell[TreeNode
         case TreeNode.TableNode(tableData) =>
           control.action = Action.NoAction
           control.action = Action.SelectTable(tableData.tableProperties)
+        case TreeNode.NestedTableNode(nestedTableData) =>
+          control.action = Action.NoAction
+          control.action = Action.SelectNestedTable(nestedTableData)
         case TreeNode.ColumnNode(column, _) =>
           control.action = Action.NoAction
           control.action = Action.SelectColumn(column)

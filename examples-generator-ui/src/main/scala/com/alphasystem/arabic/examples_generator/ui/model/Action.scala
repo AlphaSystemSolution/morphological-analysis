@@ -28,6 +28,8 @@ enum Action {
   case RemoveColumn(columnId: UUID) extends Action
   case SelectTable(tableProperties: TableProperties) extends Action
   case SelectColumn(columnData: ColumnData) extends Action
+  case SelectNestedTable(nestedTableData: NestedTableData) extends Action
+  case UpdateNestedTable(tag: String, unbreakable: Boolean) extends Action
   case OpenConjugationsFile(filePath: Path, conjugations: Conjugations) extends Action
   case NewConjugationFile extends Action
   case SaveConjugationFile(conjugationsRequest: ConjugationsRequest) extends Action

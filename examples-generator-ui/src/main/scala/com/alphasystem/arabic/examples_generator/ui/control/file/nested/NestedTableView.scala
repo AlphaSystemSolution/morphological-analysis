@@ -24,6 +24,7 @@ class NestedTableView extends ActionableControl with TableContentView {
   private val tableBuildersProperty = ObservableBuffer[TableBuilder]()
 
   private[file] var onNestedTableUpdated: NestedTableData => Unit = _ => ()
+  private[file] var existingTags: () => Seq[String] = () => Seq.empty
   private[file] var onRemoveNestedTable: UUID => Unit = _ => ()
 
   nestedTableProperty.onChange((_, _, nv) =>
@@ -42,10 +43,20 @@ class NestedTableView extends ActionableControl with TableContentView {
         // only the nested root may be removed; inner-table deletion is not allowed
         if Option(nestedTable).exists(_.id == tableId) then onRemoveNestedTable(tableId)
         action = Action.NoAction
-      case Action.SelectColumn(_) | Action.SelectTable(_) => // these will be handled by NestedTableSkin
-      case _                                              => // do nothing
+      case Action.UpdateNestedTable(tag, unbreakable) => handleUpdateNestedTable(tag, unbreakable)
+      case Action.SelectColumn(_) | Action.SelectTable(_) | Action.SelectNestedTable(_) =>
+      // these will be handled by NestedTableSkin
+      case _ => // do nothing
     }
   )
+
+  private def handleUpdateNestedTable(tag: String, unbreakable: Boolean): Unit = {
+    Option(nestedTable).foreach { current =>
+      val duplicate = tag != current.tag && existingTags().contains(tag)
+      if !duplicate then applyNestedUpdate(current.copy(tag = tag, unbreakable = unbreakable))
+    }
+    action = Action.NoAction
+  }
 
   override def selectedRowProperty: ReadOnlyObjectProperty[RowData] = selectedRowPropertyWrapper.readOnlyProperty
   override def selectedColumnProperty: ReadOnlyObjectProperty[ColumnData] =

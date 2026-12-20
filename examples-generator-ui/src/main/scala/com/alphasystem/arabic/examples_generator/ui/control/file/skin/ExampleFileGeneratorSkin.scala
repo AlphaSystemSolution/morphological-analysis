@@ -27,6 +27,7 @@ private class ExampleFileGeneratorSkin(control: ExampleFileGeneratorView)
   singleTableView.onRemoveTable = control.removeTableData
   nestedTableView.onNestedTableUpdated = control.applyUpdatedNestedTable
   nestedTableView.onRemoveNestedTable = control.removeNestedTableData
+  nestedTableView.existingTags = () => control.tagsProperty.map(_.name).toSeq
 
   tagComboBox
     .getSelectionModel

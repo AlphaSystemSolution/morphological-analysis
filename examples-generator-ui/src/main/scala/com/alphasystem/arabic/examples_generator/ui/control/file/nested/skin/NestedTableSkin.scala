@@ -7,9 +7,9 @@ package file
 package nested
 package skin
 
-import examples_generator.model.{ ColumnData, TableProperties }
+import examples_generator.model.{ ColumnData, NestedTableData, TableProperties }
 import control.column.ColumnEditorDialog
-import control.table.TablePropertiesEditorDialog
+import control.table.{ NestedTablePropertiesEditorDialog, TablePropertiesEditorDialog }
 import ui.model.{ Action, TreeNode }
 import arabic.fx.ui.util.{ DefaultGap, DefaultInsets, createLabel }
 import javafx.scene.control.SkinBase
@@ -25,6 +25,7 @@ private class NestedTableSkin(control: NestedTableView) extends SkinBase[NestedT
 
   private val columnEditorDialog = ColumnEditorDialog()
   private val tablePropertiesEditorDialog = TablePropertiesEditorDialog(false)
+  private lazy val nestedTablePropertiesEditorDialog = NestedTablePropertiesEditorDialog()
 
   private val treeView = new TreeView[TreeNode] {
     showRoot = true
@@ -70,6 +71,7 @@ private class NestedTableSkin(control: NestedTableView) extends SkinBase[NestedT
       nv match {
         case Action.SelectColumn(columnData)     => editColumn(columnData)
         case Action.SelectTable(tableProperties) => editTable(tableProperties)
+        case Action.SelectNestedTable(data)      => editNestedTable(data)
         case _                                   => // mutations are handled by NestedTableView
       }
     })
@@ -197,6 +199,15 @@ private class NestedTableSkin(control: NestedTableView) extends SkinBase[NestedT
     columnEditorDialog.showAndWait() match {
       case Some(Some(columnData: ColumnData)) =>
         control.action = Action.UpdateColumn(columnData)
+      case _ => // do nothing
+    }
+  }
+
+  private def editNestedTable(data: NestedTableData): Unit = {
+    nestedTablePropertiesEditorDialog.setNestedTable(data)
+    nestedTablePropertiesEditorDialog.showAndWait() match {
+      case Some(Some((tag: String, unbreakable: Boolean))) =>
+        control.action = Action.UpdateNestedTable(tag, unbreakable)
       case _ => // do nothing
     }
   }

@@ -113,6 +113,25 @@ class ExampleFileGeneratorViewSpec extends FunSuite {
     }
   }
 
+  test("UpdateNestedTable renames the tag, toggles unbreakable and rejects duplicate tags") {
+    onFx {
+      val view = ExampleFileGeneratorView()
+      val nestedTableData =
+        NestedTableData(UUID.randomUUID(), "nested", false, Seq(table("n1"), table("n2")))
+      val other = NestedTableData(UUID.randomUUID(), "other", false, Seq(table("o1"), table("o2")))
+      view.exampleRequest = ExampleRequest(None, ExampleData(nested = Some(Seq(nestedTableData, other))))
+      view.markClean()
+      view.action = Action.UpdateNestedTable("renamed", true)
+      val updated = view.exampleRequest.get.exampleData.nested.get.head
+      assertEquals(updated.tag, "renamed")
+      assert(updated.unbreakable)
+      assertEquals(updated.tables, nestedTableData.tables)
+      assert(view.dirty)
+      view.action = Action.UpdateNestedTable("other", false)
+      assertEquals(view.exampleRequest.get.exampleData.nested.get.head.tag, "renamed")
+    }
+  }
+
   test("RemoveTable removes a single table and a whole nested table from the file model") {
     onFx {
       val view = ExampleFileGeneratorView()
