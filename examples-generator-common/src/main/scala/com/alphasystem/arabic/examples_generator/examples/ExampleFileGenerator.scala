@@ -51,7 +51,9 @@ object ExampleFileGenerator {
     if nestedTableData.unbreakable then buffer.addOne("[%unbreakable]")
     buffer.addOne("[.MultiColumnNestedTable]")
     buffer
-      .addOne(s"""[cols="${nestedTableData.columnDeclaration}", align="center", halign="center", valign="center", frame="none", grid="none"]""")
+      .addOne(
+        s"""[cols="${nestedTableData.columnDeclaration}", align="center", halign="center", valign="center", frame="none", grid="none"]"""
+      )
       .addOne("|===")
       .addOne("")
 
